@@ -1,7 +1,6 @@
 import { siteDict, tpl } from '@/lib/i18n/site'
 import type { Lang } from '@/lib/schema'
 import type { InfoView } from '@/lib/view'
-import { MapFacade } from './MapFacade'
 import { Mark } from './MarkSprite'
 
 export function Visit({ lang, info }: { lang: Lang; info: InfoView }) {
@@ -32,7 +31,8 @@ export function Visit({ lang, info }: { lang: Lang; info: InfoView }) {
           </p>
         </div>
         <div className="map rv">
-          <MapFacade src={info.mapEmbedUrl} title={t.visit.mapTitle} label={t.visit.showMap} hint={info.address} />
+          {/* Loads only as the visitor scrolls near it. */}
+          <iframe src={info.mapEmbedUrl} title={t.visit.mapTitle} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
         </div>
       </div>
     </section>

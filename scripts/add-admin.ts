@@ -4,7 +4,8 @@
  *   npm run add-admin -- owner@example.com --remove
  *
  * If the person has no Firebase account yet, one is created without a password.
- * They then open /admin/login, type their email and use "Forgot password?" to choose one. */
+ * The script prints a link to choose a password; send it to them yourself.
+ * (Signed-in admins can do the same from the Admins tab in the admin page.) */
 
 import { setDefaultResultOrder } from 'node:dns'
 import { cert, initializeApp } from 'firebase-admin/app'
@@ -41,8 +42,9 @@ async function main() {
     created = true
   }
   await db.doc(`admins/${user.uid}`).set({ email, addedAt: FieldValue.serverTimestamp() })
-  console.log(`${email} can now use the admin page (uid ${user.uid}).`)
-  if (created) console.log('A new account was created without a password: open /admin/login, type the email and use "Forgot password?".')
+  console.log(`${email} can now use the admin page (uid ${user.uid})${created ? ' — new account, no password yet' : ''}.`)
+  // Send this yourself (e.g. WhatsApp) rather than relying on Firebase's email; it expires after about an hour.
+  console.log(`Link to choose a password:\n${await auth.generatePasswordResetLink(email)}`)
 }
 
 // Network calls to Google can occasionally stall; never hang forever.

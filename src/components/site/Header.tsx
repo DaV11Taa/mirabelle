@@ -1,5 +1,6 @@
 import { siteDict, tpl } from '@/lib/i18n/site'
 import type { Lang } from '@/lib/schema'
+import { LangSwitch } from './LangSwitch'
 import { Mark } from './MarkSprite'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -11,24 +12,24 @@ export function Header({ lang, phone, phoneDisplay }: { lang: Lang; phone: strin
         <Mark />
         mirabelle
       </a>
-      <nav aria-label={t.nav.aria}>
-        <a className="lk" href="#menu">
-          {t.nav.menu}
-        </a>
-        <a className="lk" href="#reviews">
-          {t.nav.reviews}
-        </a>
-        <a className="lk" href="#visit">
-          {t.nav.visit}
-        </a>
-        <a className="lang" href={t.langSwitch.href} hrefLang={t.langSwitch.hreflang} lang={t.langSwitch.hreflang} aria-label={t.langSwitch.aria}>
-          {t.langSwitch.label}
-        </a>
-        <ThemeToggle labels={t.theme} />
-        <a className="tel" href={`tel:${phone}`} aria-label={tpl(t.nav.callAria, { phone: phoneDisplay })}>
-          {t.nav.call}
-        </a>
-      </nav>
+      <div className="right">
+        <nav aria-label={t.nav.aria}>
+          <a className="lk" href="#menu">
+            {t.nav.menu}
+          </a>
+          <a className="lk" href="#reviews">
+            {t.nav.reviews}
+          </a>
+          <a className="lk" href="#visit">
+            {t.nav.visit}
+          </a>
+          <ThemeToggle labels={t.theme} />
+          <a className="tel" href={`tel:${phone}`} aria-label={tpl(t.nav.callAria, { phone: phoneDisplay })}>
+            {t.nav.call}
+          </a>
+        </nav>
+        <LangSwitch lang={lang} label={t.langs} />
+      </div>
     </header>
   )
 }

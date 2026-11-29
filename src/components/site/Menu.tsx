@@ -160,6 +160,7 @@ function Detail({ item, lang, calm, onPair }: { item: MenuItemView; lang: Lang; 
     <div className="detail rv swap" ref={(el) => { root.current = el; reveal(el) }}>
       <div className="stage" ref={stage} onPointerMove={tilt} onPointerLeave={untilt}>
         {item.badge && <span className="badge">{item.badge}</span>}
+        {item.soldOut && <span className="badge badge-bl">{t.menu.soldOut}</span>}
         <figure className={`arch${loading ? ' skel' : ''}`}>
           {item.image ? (
             <Image

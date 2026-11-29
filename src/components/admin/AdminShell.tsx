@@ -7,7 +7,7 @@ import { db } from '@/lib/server/firebase'
 import type { Admin } from '@/lib/server/session'
 import { AdminProviders, LangSwitch, SignOutButton } from './ui'
 
-type Tab = 'products' | 'reviews' | 'info'
+type Tab = 'products' | 'reviews' | 'info' | 'admins'
 
 async function pendingCount() {
   try {
@@ -25,6 +25,7 @@ export async function AdminShell({ lang, admin, active, children }: { lang: Lang
     { id: 'products', href: '/admin', label: t.nav.products },
     { id: 'reviews', href: '/admin/reviews', label: t.nav.reviews },
     { id: 'info', href: '/admin/info', label: t.nav.info },
+    { id: 'admins', href: '/admin/admins', label: t.nav.admins },
   ]
   return (
     <AdminProviders lang={lang}>
@@ -57,7 +58,7 @@ export async function AdminShell({ lang, admin, active, children }: { lang: Lang
         <div className="who">
           <span>{tpl(t.common.signedInAs, { email: admin.email })}</span>
           <span className="who-links">
-            <a href={lang === 'en' ? '/en' : '/'} target="_blank" rel="noopener">
+            <a href={lang === 'ka' ? '/ka' : '/'} target="_blank" rel="noopener">
               {t.nav.viewSite}
             </a>
             <SignOutButton />

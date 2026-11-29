@@ -14,7 +14,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 /** Separate root layout: the admin shares no CSS or scripts with the public site. */
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ka" className={fontVariables}>
+    <html lang="en" className={fontVariables}>
       <body className="admin">
         <MarkSprite />
         {children}

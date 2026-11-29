@@ -19,7 +19,7 @@ const en = {
   brandAria: 'mirabelle, back to top',
   nav: { aria: 'Main', menu: 'Menu', reviews: 'Reviews', visit: 'Visit', call: 'Call', callAria: 'Call {phone}' },
   theme: { toDark: 'Switch to dark theme', toLight: 'Switch to light theme' },
-  langSwitch: { label: 'ქართ', aria: 'ქართული ვერსია', href: '/', hreflang: 'ka' },
+  langs: 'Language',
   hero: {
     aria: 'Welcome',
     lede: 'Viennoiserie, sourdough, cakes and Georgian bakes in the heart of Kutaisi.',
@@ -92,7 +92,6 @@ const en = {
     title: 'Come by',
     call: 'Call',
     directions: 'Get directions',
-    showMap: 'Show map',
     mapTitle: 'Map showing Mirabelle',
     newTab: '(opens in a new tab)',
   },
@@ -121,7 +120,7 @@ const ka: SiteDict = {
   brandAria: 'mirabelle, გვერდის დასაწყისში დაბრუნება',
   nav: { aria: 'მთავარი', menu: 'მენიუ', reviews: 'შეფასებები', visit: 'მისამართი', call: 'დარეკვა', callAria: 'დარეკვა: {phone}' },
   theme: { toDark: 'მუქ თემაზე გადართვა', toLight: 'ღია თემაზე გადართვა' },
-  langSwitch: { label: 'EN', aria: 'English version', href: '/en', hreflang: 'en' },
+  langs: 'ენა',
   hero: {
     aria: 'მისალმება',
     lede: 'ფრანგული ცომეული, ნატურალურ საფუარზე გამომცხვარი პური, ნამცხვრები და ქართული ცხობა ქუთაისის გულში.',
@@ -194,7 +193,6 @@ const ka: SiteDict = {
     title: 'გვესტუმრეთ',
     call: 'დარეკვა',
     directions: 'მარშრუტის ნახვა',
-    showMap: 'რუკის ჩვენება',
     mapTitle: 'მირაბელის მდებარეობა რუკაზე',
     newTab: '(იხსნება ახალ ჩანართში)',
   },

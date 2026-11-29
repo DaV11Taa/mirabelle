@@ -2,6 +2,7 @@
 
 import { FieldValue } from 'firebase-admin/firestore'
 import { updateTag } from 'next/cache'
+import { z } from 'zod'
 import {
   categorySchema,
   productInputSchema,
@@ -15,7 +16,7 @@ import {
 import { uniqueSlug } from '../../slug'
 import { destroyImage, signUploadParams } from '../cloudinary'
 import { SITE_TAG } from '../data'
-import { db } from '../firebase'
+import { adminAuth, db } from '../firebase'
 import { readCategories, readProducts } from '../records'
 import { AdminAuthError, requireAdmin } from '../session'
 
@@ -205,6 +206,60 @@ export async function saveSettings(input: unknown): Promise<Result> {
     if (!parsed.success) return { ok: false, error: `invalid:${firstIssue(parsed.error)}` }
     await db().doc('settings/site').set({ ...parsed.data, updatedAt: FieldValue.serverTimestamp() })
     return done(null)
+  })
+}
+
+/* ---------- admins ---------- */
+
+/* New admins get a "set your password" link to pass on themselves (e.g. on WhatsApp),
+   so adding someone never depends on Firebase's emails arriving. */
+
+/** Runs an admin-list action as the signed-in admin; the public pages are unaffected, so no updateTag. */
+async function asAdmin<T>(fn: (me: { uid: string }) => Promise<Result<T>>): Promise<Result<T>> {
+  try {
+    return await fn(await requireAdmin())
+  } catch (error) {
+    if (error instanceof AdminAuthError) return { ok: false, error: 'auth' }
+    console.error('[mirabelle] admin-list action failed', error)
+    return { ok: false, error: 'failed' }
+  }
+}
+
+/** Creates the login if needed, puts it on the admin list, and returns a link to choose a password. */
+export async function inviteAdmin(rawEmail: string): Promise<Result<{ email: string; link: string }>> {
+  return asAdmin(async () => {
+    const parsed = z.email().safeParse(String(rawEmail).trim().toLowerCase())
+    if (!parsed.success) return { ok: false, error: 'invalid:email' }
+    const email = parsed.data
+    const auth = await adminAuth()
+    const user = (await auth.getUserByEmail(email).catch(() => null)) ?? (await auth.createUser({ email }))
+    await db().doc(`admins/${user.uid}`).set({ email, addedAt: FieldValue.serverTimestamp() })
+    return { ok: true, data: { email, link: await auth.generatePasswordResetLink(email) } }
+  })
+}
+
+/** A fresh "choose a password" link for an admin who lost theirs (or forgot their password). */
+export async function adminPasswordLink(uid: string): Promise<Result<{ email: string; link: string }>> {
+  return asAdmin(async () => {
+    if (!(await db().doc(`admins/${uid}`).get()).exists) return { ok: false, error: 'not-found' }
+    const auth = await adminAuth()
+    const email = (await auth.getUser(uid)).email
+    if (!email) return { ok: false, error: 'not-found' }
+    return { ok: true, data: { email, link: await auth.generatePasswordResetLink(email) } }
+  })
+}
+
+/** Removes someone's access and their login. You can't remove yourself or the last admin. */
+export async function removeAdmin(uid: string): Promise<Result> {
+  return asAdmin(async (me) => {
+    if (uid === me.uid) return { ok: false, error: 'self' }
+    const all = await db().collection('admins').get()
+    if (all.size <= 1) return { ok: false, error: 'last' }
+    const auth = await adminAuth()
+    await db().doc(`admins/${uid}`).delete()
+    await auth.revokeRefreshTokens(uid).catch(() => null)
+    await auth.deleteUser(uid).catch(() => null)
+    return { ok: true, data: null }
   })
 }
 

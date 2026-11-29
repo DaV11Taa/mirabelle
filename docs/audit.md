@@ -33,7 +33,7 @@ Line numbers refer to `legacy/index.html`.
 | 13 | 574 KB HTML, ~490 KB of it base64 photos | About 26 KB compressed HTML; photos load separately in the right size |
 | 14 | L343–345: hero photos created by JS, so discovered late | Real `<img>` in the HTML; the largest is high priority |
 | 15 | L11–12: Google Fonts stylesheet blocked rendering | Fonts self-hosted and preloaded by Next.js, including Georgian fonts |
-| 16 | L254/L321: Google Maps iframe loads heavy third-party code | Loads only after "Show map" is pressed |
+| 16 | L254/L321: Google Maps iframe loads heavy third-party code | Shown directly at the owner's request, with `loading="lazy"` so it only loads as the visitor scrolls near it |
 | 17 | L419: every scroll event restyled the whole page; L418 pointer events not throttled | Batched into animation frames, applied only to the decorative marks |
 | 18 | L225: image size attributes didn't match the 900×600 photos, and portrait crops left little detail | Correct sizes; better originals are on the launch checklist |
 
@@ -48,6 +48,7 @@ Line numbers refer to `legacy/index.html`.
 | 23 | L267: the mobile bottom bar could cover focused fields | Scroll padding added |
 | 24 | L13 + L167: if the script failed, every section stayed invisible | Failsafe shows everything after 4 seconds |
 | 25 | L26/L48: text selection blocked in the header and hero | Removed |
+| — | The price seal's text ring spins without stopping (motion longer than 5 s next to content, WCAG 2.2.2) | Kept spinning at the owner's request; it stops for visitors who turn on "reduce motion" |
 | — | New finding: on narrow phones, the Georgian "Call" button didn't fit in the header | Tighter phone header; below 380 px the header shows only the logo (tested at 360–412 px) |
 
 ## Code

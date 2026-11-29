@@ -15,10 +15,10 @@ export function NotFoundContent() {
         {en.title}. {en.text}
       </p>
       <p className="vlinks">
-        <a className="btn" href="/">
+        <a className="btn" href="/ka">
           {ka.back}
         </a>
-        <a className="btn" href="/en" lang="en">
+        <a className="btn" href="/" lang="en">
           {en.back}
         </a>
       </p>

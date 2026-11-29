@@ -9,8 +9,8 @@ export function siteUrl(): string {
   return 'http://localhost:3000'
 }
 
-export const pagePath = (lang: Lang) => (lang === 'ka' ? '/' : '/en')
-export const pageUrl = (lang: Lang) => `${siteUrl()}${lang === 'ka' ? '/' : '/en'}`
+export const pagePath = (lang: Lang) => (lang === 'en' ? '/' : '/ka')
+export const pageUrl = (lang: Lang) => `${siteUrl()}${pagePath(lang)}`
 
 /** Search engines may index the site only when ALLOW_INDEXING=true (set it at launch). */
 export const indexingAllowed = () => process.env.ALLOW_INDEXING === 'true'

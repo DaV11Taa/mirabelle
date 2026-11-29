@@ -48,7 +48,7 @@ export class AdminAuthError extends Error {
 
 export async function adminLang(): Promise<Lang> {
   const value = (await cookies()).get(ADMIN_LANG_COOKIE)?.value
-  return isLang(value) ? value : 'ka'
+  return isLang(value) ? value : 'en'
 }
 
 export type AdminContext = { state: 'setup'; lang: Lang } | { state: 'ok'; lang: Lang; admin: Admin }

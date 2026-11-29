@@ -40,13 +40,13 @@ const nextConfig: NextConfig = {
     loaderFile: './src/lib/image-loader.ts',
   },
   async rewrites() {
-    // Georgian lives at "/", English at "/en".
-    return [{ source: '/', destination: '/ka' }]
+    // English lives at "/", Georgian at "/ka".
+    return [{ source: '/', destination: '/en' }]
   },
   async redirects() {
     return [
-      { source: '/ka', destination: '/', permanent: true },
-      { source: '/ka/:path*', destination: '/:path*', permanent: true },
+      { source: '/en', destination: '/', permanent: true },
+      { source: '/en/:path*', destination: '/:path*', permanent: true },
     ]
   },
   async headers() {

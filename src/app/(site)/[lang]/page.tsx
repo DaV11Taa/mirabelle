@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: {
       canonical: pagePath(lang),
-      languages: { ka: '/', en: '/en', 'x-default': '/' },
+      languages: { en: '/', ka: '/ka', 'x-default': '/' },
     },
     openGraph: {
       type: 'website',

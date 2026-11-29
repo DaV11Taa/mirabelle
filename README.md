@@ -2,7 +2,7 @@
 
 Next.js 16 site with a bilingual admin page for the owner.
 
-- **Site:** Georgian at `/`, English at `/en`. The pages are pre-rendered and served from Vercel's cache.
+- **Site:** English at `/` (default), Georgian at `/ka`, with a GEO | ENG switch in the header. The pages are pre-rendered and served from Vercel's cache.
 - **Admin:** `/admin`. The owner edits products, reviews, opening hours and contact details. Every save is live within seconds.
 - **Data:** Firestore, read and written only by the server (Firebase Admin SDK). Browser access is blocked by `firestore.rules`.
 - **Photos:** Cloudinary. The admin page uploads straight to Cloudinary with a signature from the server. The site gets resized WebP/AVIF through `next/image`.
@@ -14,7 +14,7 @@ The original one-file site is kept in `legacy/` for reference. The audit of it i
 
 ```bash
 npm install
-DATA_SOURCE=seed npm run dev      # http://localhost:3000 and /en, using src/data/seed.json
+DATA_SOURCE=seed npm run dev      # http://localhost:3000 and /ka, using src/data/seed.json
 ```
 
 In demo mode the admin page shows "Setup needed", and posting a review answers "can't be sent right now".
@@ -36,11 +36,10 @@ Then, locally:
 ```bash
 cp .env.example .env.local        # fill in, or: npx vercel link && npx vercel env pull .env.local
 npm run seed                      # copies the menu, photos and business info into Firebase + Cloudinary
-npm run add-admin -- owner@example.com
-npm run add-admin -- you@example.com
+npm run add-admin -- you@example.com     # the first admin; add everyone else from the admin page
 ```
 
-`add-admin` creates the account if it doesn't exist (without a password). The person opens `/admin/login`, types their email and uses **Forgot password?** to choose one. Remove someone with `--remove`.
+`add-admin` creates the account if needed and prints a **link to choose a password**. Send it to the person yourself; it expires after about an hour. After that, signed-in admins add and remove admins in the **Admins** tab, which shows the same kind of link to copy and send (e.g. on WhatsApp). This doesn't depend on Firebase's emails arriving. "Forgot password?" on the login page still works for existing accounts. Remove someone with `--remove` or from the Admins tab.
 
 ## Environment variables
 
