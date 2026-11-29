@@ -27,9 +27,9 @@ In demo mode the admin page shows "Setup needed", and posting a review answers "
    - **Project settings → General → Your apps:** add a **Web app** and copy `apiKey`, `authDomain` and `projectId` into the `NEXT_PUBLIC_FIREBASE_*` variables.
    - **Project settings → Service accounts → Generate new private key:** put the whole JSON on one line in `FIREBASE_SERVICE_ACCOUNT`. Never commit it.
 2. **Cloudinary:** sign up at [cloudinary.com](https://cloudinary.com) (free plan). Under **Settings → API Keys**, copy the cloud name, API key and API secret.
-3. **Vercel:** Add New → Project → import `ProstoGio/Mirabelle` (Next.js is detected).
+3. **Vercel:** Add New → Project → import `DaV11Taa/mirabelle` (Next.js is detected).
    - Add every variable from `.env.example` for **Production** and **Preview**. The pages are built from Firestore, so the variables are needed at build time.
-   - Optional: Settings → Functions → region **Frankfurt (fra1)**, which is closest to Georgia and to Firestore.
+   - Nothing else to set. `vercel.json` runs the server functions in **Frankfurt (fra1)**, next to Firestore. `package.json` pins **Node 24**: Firebase's sign-in library fails to load on Node 26, which Vercel picks for new projects.
 
 Then, locally:
 

@@ -5,6 +5,7 @@ import { updateTag } from 'next/cache'
 import {
   categorySchema,
   productInputSchema,
+  productSchema,
   REVIEW_STATUSES,
   settingsSchema,
   type ActionResult,
@@ -42,6 +43,17 @@ const done = <T>(data: T): Result<T> => {
 const firstIssue = (error: { issues: { path: PropertyKey[] }[] }) => String(error.issues[0]?.path.join('.') ?? 'form')
 
 /* ---------- products ---------- */
+
+/** The product as currently stored. The editor opens from this rather than from the list, which can
+ *  be a moment behind right after a save — editing that copy would silently undo the previous save. */
+export async function getProductForEdit(id: string): Promise<Result<Product>> {
+  return guarded(async () => {
+    const snap = await db().doc(`products/${id}`).get()
+    if (!snap.exists) return { ok: false, error: 'not-found' }
+    const parsed = productSchema.safeParse({ ...snap.data(), id: snap.id })
+    return parsed.success ? { ok: true, data: parsed.data } : { ok: false, error: 'invalid' }
+  })
+}
 
 export async function saveProduct(input: unknown): Promise<Result<{ id: string }>> {
   return guarded(async () => {

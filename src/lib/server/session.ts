@@ -24,7 +24,7 @@ export async function getAdmin(): Promise<Admin | null> {
   const value = (await cookies()).get(SESSION_COOKIE)?.value
   if (!value) return null
   try {
-    const decoded = await adminAuth().verifySessionCookie(value, true)
+    const decoded = await (await adminAuth()).verifySessionCookie(value, true)
     if (!(await isAllowlisted(decoded.uid))) return null
     return { uid: decoded.uid, email: decoded.email ?? '' }
   } catch {

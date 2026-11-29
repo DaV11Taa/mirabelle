@@ -1,7 +1,7 @@
 import 'server-only'
 import { setDefaultResultOrder } from 'node:dns'
 import { cert, getApps, initializeApp, type App, type ServiceAccount } from 'firebase-admin/app'
-import { getAuth } from 'firebase-admin/auth'
+import type { Auth } from 'firebase-admin/auth'
 import { getFirestore, type Firestore } from 'firebase-admin/firestore'
 
 /* Firebase Admin SDK, server only. Firestore rules deny all browser access, so this is the only way in. */
@@ -37,4 +37,9 @@ export function db(): Firestore {
   return firestore
 }
 
-export const adminAuth = () => getAuth(app())
+/** Loaded only when needed (sign-in and admin checks), so the public pages never depend on the auth
+ *  library and its dependencies: on Node 26 those failed to load and broke every server render. */
+export async function adminAuth(): Promise<Auth> {
+  const { getAuth } = await import('firebase-admin/auth')
+  return getAuth(app())
+}

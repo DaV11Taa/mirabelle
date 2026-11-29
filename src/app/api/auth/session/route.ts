@@ -26,13 +26,14 @@ export async function POST(req: Request) {
   if (typeof body?.idToken !== 'string') return json({ error: 'bad-request' }, 400)
 
   try {
-    const decoded = await adminAuth().verifyIdToken(body.idToken, true)
+    const auth = await adminAuth()
+    const decoded = await auth.verifyIdToken(body.idToken, true)
     // Only mint a session right after a real sign-in, so a leaked older token is useless.
     if (Date.now() / 1000 - decoded.auth_time > 5 * 60) return json({ error: 'stale' }, 401)
     if (!(await isAllowlisted(decoded.uid))) return json({ error: 'not-admin' }, 403)
 
     const expiresIn = SESSION_DAYS * 24 * 60 * 60 * 1000
-    const session = await adminAuth().createSessionCookie(body.idToken, { expiresIn })
+    const session = await auth.createSessionCookie(body.idToken, { expiresIn })
     ;(await cookies()).set(SESSION_COOKIE, session, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
@@ -53,8 +54,9 @@ export async function DELETE(req: Request) {
   store.delete(SESSION_COOKIE)
   if (value && firebaseConfigured()) {
     try {
-      const decoded = await adminAuth().verifySessionCookie(value)
-      await adminAuth().revokeRefreshTokens(decoded.sub)
+      const auth = await adminAuth()
+      const decoded = await auth.verifySessionCookie(value)
+      await auth.revokeRefreshTokens(decoded.sub)
     } catch {
       /* already invalid: nothing to revoke */
     }

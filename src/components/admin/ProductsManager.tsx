@@ -5,7 +5,7 @@ import { formatPrice, pick } from '@/lib/format'
 import { siteDict, tpl } from '@/lib/i18n/site'
 import { imageSrc } from '@/lib/images'
 import type { Category, Product } from '@/lib/schema'
-import { moveProduct, setProductFlag } from '@/lib/server/actions/admin'
+import { getProductForEdit, moveProduct, setProductFlag } from '@/lib/server/actions/admin'
 import { CategoryManager } from './CategoryManager'
 import { ProductEditor } from './ProductEditor'
 import { Icon, Switch, useAdmin, useRunAction } from './ui'
@@ -50,8 +50,18 @@ export function ProductsManager({ products, categories }: { products: Product[];
     }
   }
 
-  // The editor starts from what the switches show, so it never saves back a value that's still being updated.
-  const edit = (p: Product) => setEditing({ ...p, available: shownFlag(p, 'available'), visible: shownFlag(p, 'visible') })
+  /* The editor opens from the product as stored right now (the list can be a moment behind after a save),
+     plus any switch change still on its way. Otherwise saving the form could undo the previous save. */
+  const [opening, setOpening] = useState<string | null>(null)
+  const edit = async (p: Product) => {
+    if (opening) return
+    setOpening(p.id)
+    const result = await run(() => getProductForEdit(p.id), { success: false, refresh: false })
+    setOpening(null)
+    if (!result.ok) return
+    const fresh = result.data
+    setEditing({ ...fresh, available: shownFlag(fresh, 'available'), visible: shownFlag(fresh, 'visible') })
+  }
 
   const shown = groups.map((g) => ({ ...g, items: g.items.filter(matches) })).filter((g) => g.items.length || !q)
   const total = shown.reduce((n, g) => n + g.items.length, 0)
@@ -120,9 +130,9 @@ export function ProductsManager({ products, categories }: { products: Product[];
                       <button type="button" className="icon" aria-label={`${t.common.moveDown}: ${name}`} disabled={i === g.items.length - 1 || !!q} onClick={() => run(() => moveProduct(p.id, 1), { success: false })}>
                         <Icon name="down" />
                       </button>
-                      <button type="button" className="b alt small" aria-label={`${t.common.edit}: ${name}`} onClick={() => edit(p)}>
+                      <button type="button" className="b alt small" aria-label={`${t.common.edit}: ${name}`} aria-busy={opening === p.id} onClick={() => edit(p)}>
                         <Icon name="edit" />
-                        {t.common.edit}
+                        {opening === p.id ? t.common.loading : t.common.edit}
                       </button>
                     </div>
                   </div>
