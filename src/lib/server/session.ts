@@ -1,6 +1,7 @@
 import 'server-only'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { connection } from 'next/server'
 import { ADMIN_LANG_COOKIE } from '../i18n/admin'
 import { isLang, type Lang } from '../schema'
 import { adminAuth, db, firebaseConfigured } from './firebase'
@@ -54,6 +55,9 @@ export type AdminContext = { state: 'setup'; lang: Lang } | { state: 'ok'; lang:
 
 /** For admin pages: redirects to the login page when not signed in. */
 export async function adminContext(): Promise<AdminContext> {
+  // Admin pages are always rendered per request. Without this, Next.js may pre-render them with the
+  // cookies available, and checking the session (which reads the clock) is then rejected.
+  await connection()
   const lang = await adminLang()
   if (!firebaseConfigured()) return { state: 'setup', lang }
   const admin = await getAdmin()
