@@ -42,7 +42,10 @@ export async function POST(req: Request) {
       maxAge: expiresIn / 1000,
     })
     return json({ ok: true })
-  } catch {
+  } catch (error) {
+    // Logged (without the token) so a failing sign-in shows up in Vercel's runtime logs.
+    const code = (error as { code?: string }).code
+    console.error('[mirabelle] admin sign-in failed:', code ?? (error instanceof Error ? `${error.name}: ${error.message}` : String(error)))
     return json({ error: 'invalid' }, 401)
   }
 }
