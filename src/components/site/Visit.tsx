@@ -1,0 +1,40 @@
+import { siteDict, tpl } from '@/lib/i18n/site'
+import type { Lang } from '@/lib/schema'
+import type { InfoView } from '@/lib/view'
+import { MapFacade } from './MapFacade'
+import { Mark } from './MarkSprite'
+
+export function Visit({ lang, info }: { lang: Lang; info: InfoView }) {
+  const t = siteDict[lang]
+  return (
+    <section className="visit pad" id="visit" aria-labelledby="visit-h">
+      <Mark className="vmark" />
+      <div className="vgrid">
+        <div className="vin rv">
+          <h2 id="visit-h">{t.visit.title}</h2>
+          <address>{info.address}</address>
+          <div className="hours">
+            {info.hoursLines.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+          <p className="phone">
+            <a href={`tel:${info.phone}`}>{info.phoneDisplay}</a>
+          </p>
+          <p className="vlinks">
+            <a href={`tel:${info.phone}`} aria-label={tpl(t.nav.callAria, { phone: info.phoneDisplay })}>
+              {t.visit.call}
+            </a>
+            <a href={info.directionsUrl} target="_blank" rel="noopener">
+              {t.visit.directions}
+              <span className="vh"> {t.visit.newTab}</span>
+            </a>
+          </p>
+        </div>
+        <div className="map rv">
+          <MapFacade src={info.mapEmbedUrl} title={t.visit.mapTitle} label={t.visit.showMap} hint={info.address} />
+        </div>
+      </div>
+    </section>
+  )
+}

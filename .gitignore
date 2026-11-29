@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# env files and secrets — never commit these
+.env
+.env.*
+!.env.example
+*service-account*.json
+*firebase-adminsdk*.json
+.vercel
+
+# tests
+playwright-report/
+test-results/
+coverage/
+
+# misc
+.DS_Store
+npm-debug.log*

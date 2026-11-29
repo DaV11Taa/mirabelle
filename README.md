@@ -1,1 +1,103 @@
-https://prostogio.github.io/Mirabelle/index.html
+# Mirabelle — bakery & café website, Kutaisi
+
+Next.js 16 site with a bilingual admin page for the owner.
+
+- **Site:** Georgian at `/`, English at `/en`. The pages are pre-rendered and served from Vercel's cache.
+- **Admin:** `/admin`. The owner edits products, reviews, opening hours and contact details. Every save is live within seconds.
+- **Data:** Firestore, read and written only by the server (Firebase Admin SDK). Browser access is blocked by `firestore.rules`.
+- **Photos:** Cloudinary. The admin page uploads straight to Cloudinary with a signature from the server. The site gets resized WebP/AVIF through `next/image`.
+- **Login:** Firebase Authentication (email + password), then a 5-day httpOnly session cookie. Only accounts on the allowlist (`admins/{uid}`) get in.
+
+The original one-file site is kept in `legacy/` for reference. The audit of it is in [docs/audit.md](docs/audit.md), and the launch steps are in [docs/launch-checklist.md](docs/launch-checklist.md).
+
+## Quick start (no accounts needed)
+
+```bash
+npm install
+DATA_SOURCE=seed npm run dev      # http://localhost:3000 and /en, using src/data/seed.json
+```
+
+In demo mode the admin page shows "Setup needed", and posting a review answers "can't be sent right now".
+
+## Accounts (about 20 minutes, once)
+
+1. **Firebase:** go to [console.firebase.google.com](https://console.firebase.google.com) and create a project. The free Spark plan is enough and needs no card.
+   - **Firestore Database:** Create database → production mode → location `europe-west3` (Frankfurt). Under **Rules**, paste the contents of `firestore.rules` and publish.
+   - **Authentication:** Get started → Sign-in method → enable **Email/Password**. Under **Settings → Authorized domains**, add your Vercel domain (and later the real domain).
+   - **Project settings → General → Your apps:** add a **Web app** and copy `apiKey`, `authDomain` and `projectId` into the `NEXT_PUBLIC_FIREBASE_*` variables.
+   - **Project settings → Service accounts → Generate new private key:** put the whole JSON on one line in `FIREBASE_SERVICE_ACCOUNT`. Never commit it.
+2. **Cloudinary:** sign up at [cloudinary.com](https://cloudinary.com) (free plan). Under **Settings → API Keys**, copy the cloud name, API key and API secret.
+3. **Vercel:** Add New → Project → import `ProstoGio/Mirabelle` (Next.js is detected).
+   - Add every variable from `.env.example` for **Production** and **Preview**. The pages are built from Firestore, so the variables are needed at build time.
+   - Optional: Settings → Functions → region **Frankfurt (fra1)**, which is closest to Georgia and to Firestore.
+
+Then, locally:
+
+```bash
+cp .env.example .env.local        # fill in, or: npx vercel link && npx vercel env pull .env.local
+npm run seed                      # copies the menu, photos and business info into Firebase + Cloudinary
+npm run add-admin -- owner@example.com
+npm run add-admin -- you@example.com
+```
+
+`add-admin` creates the account if it doesn't exist (without a password). The person opens `/admin/login`, types their email and uses **Forgot password?** to choose one. Remove someone with `--remove`.
+
+## Environment variables
+
+| Variable | Where it's used |
+|---|---|
+| `FIREBASE_SERVICE_ACCOUNT` | Server only. Service-account JSON (or base64 of it). |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`, `_AUTH_DOMAIN`, `_PROJECT_ID` | Browser, admin sign-in only. These are public by design. |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | Image URLs. |
+| `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Server only: upload signatures and deleting replaced photos. |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URLs, sitemap, share images. Empty until the domain exists (Vercel's address is used). |
+| `ALLOW_INDEXING` | `true` only at launch. Until then every page says `noindex`. |
+| `IP_HASH_SALT` | A random string. Visitor IPs are stored only as salted hashes for the review rate limit. |
+| `DATA_SOURCE=seed` | Local demo mode, no Firebase. |
+
+## Scripts
+
+| | |
+|---|---|
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm test` | Unit tests (Vitest): hours, validation, formatting, structured data, upload signing, seed data |
+| `npm run test:e2e` | Browser smoke tests (Playwright, desktop + phone). Builds and serves demo mode on port 3123. First run once: `npx playwright install chromium`. |
+| `npm run lint` / `typecheck` | ESLint, TypeScript |
+| `npm run seed [-- --force]` | One-time data import (skips existing documents unless `--force`) |
+| `npm run add-admin -- email [--remove]` | Admin allowlist |
+
+## How it works
+
+- **Caching.** `src/lib/server/data.ts` loads everything the public page needs inside `'use cache'` with `cacheTag('site')`. Every admin Server Action ends with `updateTag('site')`, so the next visit gets fresh HTML. There's also an hourly background refresh as a safety net. Firestore is read only when the page is rebuilt, never per visitor.
+- **Reviews.** Visitors post through the `submitReview` Server Action (`src/lib/server/actions/public.ts`). It runs these checks before saving:
+  - the same validation as the form
+  - a honeypot field
+  - a 3-second minimum fill time
+  - at most 1 review per minute and 3 per day per IP (stored only as a salted hash)
+
+  Reviews are saved as **pending**, and the owner publishes them in the admin page. If spam ever gets through, add Cloudflare Turnstile to that action.
+- **Admin security.** Each admin page and each Server Action runs `requireAdmin()`. It checks the session cookie, including revocation, and the allowlist. The session endpoint checks the request's Origin and requires a sign-in from the last 5 minutes. Firestore denies all browser access.
+- **Languages.** UI text is in `src/lib/i18n/site.ts` (site) and `src/lib/i18n/admin.ts` (admin). Content fields are `{ ka, en }`; English falls back to Georgian when it's empty. **All Georgian text is a draft and should be proofread by a native speaker.**
+- **Formatting.** Prices and dates are formatted by hand (`src/lib/format.ts`), not with Intl's Georgian locale. Some browsers ship without Georgian locale data, and the server and browser would then disagree.
+- **Images.** `next/image` with a custom loader (`src/lib/image-loader.ts`), so Cloudinary does the resizing and Vercel's image quota isn't used. The admin shrinks phone photos to ≤ 2400 px before uploading.
+
+## Project layout
+
+```
+src/app/(site)/[lang]/    public page (layout, page, 404) + site.css
+src/app/(admin)/admin/    admin: products, reviews, business info, login
+src/app/api/auth/session/ session cookie in/out
+src/app/{sitemap,robots,manifest}.ts, global-not-found.tsx, icons
+src/components/site/      Header, Hero, Menu, Reviews, ReviewForm, Visit, Footer, …
+src/components/admin/     ProductsManager, ProductEditor, PhotoField, CategoryManager, ReviewsManager, InfoForm, ui
+src/lib/                  schema (zod), i18n, hours, format, view, jsonld, images, slug
+src/lib/server/           firebase, data (cached), records, session, ratelimit, cloudinary, actions/
+src/data/seed.json        original menu + business info (no reviews)
+scripts/                  seed.ts, add-admin.ts
+tests/unit, tests/e2e
+```
+
+## Optional extras
+
+- **Clean up the rate-limit records automatically:** Firestore → TTL policies → collection `ratelimits`, field `expireAt`.
+- **Enforce the security headers:** `next.config.ts` sends `Content-Security-Policy-Report-Only`. After a week with no console reports, rename the header to `Content-Security-Policy`.
