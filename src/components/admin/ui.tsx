@@ -229,10 +229,11 @@ export function useUnsavedWarning(dirty: boolean) {
       e.preventDefault()
       e.returnValue = ''
     }
-    // Client-side navigation (the tabs) doesn't fire beforeunload, so catch link clicks too.
+    // Client-side navigation doesn't fire beforeunload, so catch link clicks too.
+    // The admin tabs ([data-tab]) are exempt: switching keeps every tab's unsaved edits on screen.
     const onClick = (e: MouseEvent) => {
       const link = (e.target as Element | null)?.closest('a[href]') as HTMLAnchorElement | null
-      if (!link || link.target === '_blank' || e.defaultPrevented) return
+      if (!link || link.target === '_blank' || link.hasAttribute('data-tab') || e.defaultPrevented) return
       if (!window.confirm(t.common.unsaved)) {
         e.preventDefault()
         e.stopPropagation()

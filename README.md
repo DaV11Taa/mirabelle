@@ -3,7 +3,7 @@
 Next.js 16 site with a bilingual admin page for the owner.
 
 - **Site:** English at `/` (default), Georgian at `/ka`, with a GEO | ENG switch in the header. The pages are pre-rendered and served from Vercel's cache.
-- **Admin:** `/admin`. The owner edits products, reviews, opening hours and contact details. Every save is live within seconds.
+- **Admin:** `/admin`. The owner edits products, reviews, opening hours and contact details. Every save is live within seconds. It is one page with four tabs (`/admin`, `/admin?tab=reviews`, `?tab=info`, `?tab=admins`): everything loads once, and switching tabs happens in the browser without reloading.
 - **Data:** Firestore, read and written only by the server (Firebase Admin SDK). Browser access is blocked by `firestore.rules`.
 - **Photos:** Cloudinary. The admin page uploads straight to Cloudinary with a signature from the server. The site gets resized WebP/AVIF through `next/image`.
 - **Login:** Firebase Authentication (email + password), then a 5-day httpOnly session cookie. Only accounts on the allowlist (`admins/{uid}`) get in.
@@ -84,11 +84,11 @@ npm run add-admin -- you@example.com     # the first admin; add everyone else fr
 
 ```
 src/app/(site)/[lang]/    public page (layout, page, 404) + site.css
-src/app/(admin)/admin/    admin: products, reviews, business info, login
+src/app/(admin)/admin/    admin: one page with client-side tabs (products, reviews, business info, admins) + login
 src/app/api/auth/session/ session cookie in/out
 src/app/{sitemap,robots,manifest}.ts, global-not-found.tsx, icons
 src/components/site/      Header, Hero, Menu, Reviews, ReviewForm, Visit, Footer, …
-src/components/admin/     ProductsManager, ProductEditor, PhotoField, CategoryManager, ReviewsManager, InfoForm, ui
+src/components/admin/     AdminShell + AdminTabs, ProductsManager, ProductEditor, PhotoField, CategoryManager, ReviewsManager, InfoForm, AdminsManager, ui
 src/lib/                  schema (zod), i18n, hours, format, view, jsonld, images, slug
 src/lib/server/           firebase, data (cached), records, session, ratelimit, cloudinary, actions/
 src/data/seed.json        original menu + business info (no reviews)

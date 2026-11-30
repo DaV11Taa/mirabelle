@@ -47,6 +47,8 @@ const nextConfig: NextConfig = {
     return [
       { source: '/en', destination: '/', permanent: true },
       { source: '/en/:path*', destination: '/:path*', permanent: true },
+      // The admin tabs used to be separate pages; they are now one page with ?tab=.
+      { source: '/admin/:tab(reviews|info|admins)', destination: '/admin?tab=:tab', permanent: true },
     ]
   },
   async headers() {

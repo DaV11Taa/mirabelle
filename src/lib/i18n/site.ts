@@ -63,6 +63,10 @@ const en = {
     page: 'Page {p} of {n}',
     empty: 'No reviews yet. Be the first to share your visit.',
     google: 'Review us on Google',
+    note: 'We always appreciate your honest feedback.',
+    showRating: 'Show the newest {n}-star reviews ({c})',
+    filtered: 'Showing the newest {n}-star reviews',
+    showAll: 'Show all reviews',
   },
   form: {
     title: 'Leave a review',
@@ -164,6 +168,10 @@ const ka: SiteDict = {
     page: 'გვერდი {p} / {n}',
     empty: 'შეფასებები ჯერ არ არის. იყავით პირველი, ვინც შთაბეჭდილებას გაგვიზიარებს.',
     google: 'შეგვაფასეთ Google-ზე',
+    note: 'ყოველთვის ვაფასებთ თქვენს გულწრფელ შეფასებას.',
+    showRating: 'უახლესი {n}-ვარსკვლავიანი შეფასებების ჩვენება ({c})',
+    filtered: 'ნაჩვენებია უახლესი {n}-ვარსკვლავიანი შეფასებები',
+    showAll: 'ყველა შეფასების ჩვენება',
   },
   form: {
     title: 'დატოვეთ შეფასება',

@@ -58,6 +58,31 @@ test('menu: filter, select, keyboard, deep links and sold-out sticker', async ({
   await expect(page.locator('.txt h3')).toHaveText('Shotis puri')
 })
 
+test('menu photo stays in place whatever the length of the title and text', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'phones show the photo above the text, so nothing can shift')
+  await page.goto('/')
+  const photoTop = async (id: string) => {
+    await page.locator('#list').getByRole('button', { name: new RegExp(`^${id}`) }).click()
+    await expect(page.locator('.txt h3')).toHaveText(id)
+    return page.evaluate(() => {
+      const d = document.querySelector('.detail')!.getBoundingClientRect()
+      const s = document.querySelector('.detail .arch')!.getBoundingClientRect()
+      return Math.round(s.top - d.top)
+    })
+  }
+  const first = await photoTop('Lemon meringue cheesecake')
+  for (const name of ['Espresso', 'Chocolate babka bun', 'Lobiani', 'Burnt cheesecake']) {
+    expect(await photoTop(name), name).toBe(first)
+  }
+})
+
+test('reviews: thank-you note is shown even before the first review', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.rnote')).toHaveText('We always appreciate your honest feedback.')
+  await page.goto('/ka')
+  await expect(page.locator('.rnote')).toHaveText('ყოველთვის ვაფასებთ თქვენს გულწრფელ შეფასებას.')
+})
+
 test('review form validates and talks to the server', async ({ page }) => {
   await page.goto('/#reviews', { waitUntil: 'networkidle' })
   await page.getByRole('button', { name: 'Continue' }).click()
@@ -77,6 +102,11 @@ test('review form validates and talks to the server', async ({ page }) => {
 test('admin explains that setup is needed when Firebase is not connected', async ({ page }) => {
   await page.goto('/admin')
   await expect(page.getByRole('heading', { name: 'Setup needed' })).toBeVisible()
+  // The tabs are one page now; the old tab addresses redirect to it.
+  for (const tab of ['reviews', 'info', 'admins']) {
+    await page.goto(`/admin/${tab}`)
+    await expect(page).toHaveURL(new RegExp(`/admin\\?tab=${tab}$`))
+  }
   await page.goto('/admin/login')
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
   await page.getByRole('button', { name: 'ქართულად' }).click()

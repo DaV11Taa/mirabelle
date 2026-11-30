@@ -25,8 +25,15 @@ h1{font-size:clamp(1.6rem,5vw,2.2rem)}h2{font-size:1.35rem}h3{font-size:1.1rem}
 .a-tabs{display:flex;gap:.25rem;max-width:960px;margin:.25rem auto 0;overflow-x:auto;scrollbar-width:none}
 .a-tabs a{position:relative;display:inline-flex;align-items:center;gap:.4rem;min-height:48px;padding:0 1rem;border-radius:12px 12px 0 0;color:var(--cream);font-weight:600;text-decoration:none;white-space:nowrap;opacity:.85}
 .a-tabs a[aria-current=page]{background:var(--cream);color:var(--wine);opacity:1}
+.a-panel[hidden]{display:none}
+/* loading placeholder: the header bar plus a few soft rows (shown only on the first load) */
+.a-tabs-skel{height:48px}
+.a-skel{display:grid;gap:.6rem}.a-skel span{height:4.5rem;border-radius:var(--radius);background:linear-gradient(90deg,var(--paper),var(--blush),var(--paper)) 0 0/200% 100%;animation:a-shimmer 1.4s linear infinite}
+.a-skel span:first-child{height:2.2rem;width:60%}
+@keyframes a-shimmer{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.a-skel span{animation:none}}
 .count{display:inline-grid;place-items:center;min-width:1.5rem;height:1.5rem;padding:0 .4rem;border-radius:99px;background:var(--crust);color:#fff;font-size:.8rem;font-variant-numeric:tabular-nums}
-/* Phones: the three sections become a bottom tab bar, so every label stays readable at 360px. */
+/* Phones: the four sections become a bottom tab bar, so every label stays readable at 360px. */
 @media(max-width:600px){
 .a-top{padding-bottom:.5rem}
 .a-tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;padding:0 0 env(safe-area-inset-bottom,0px);background:var(--wine);box-shadow:0 -2px 12px rgba(0,0,0,.2)}

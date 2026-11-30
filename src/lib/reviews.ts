@@ -22,3 +22,8 @@ export function computeStats(reviews: Pick<Review, 'rating'>[]): ReviewStats {
   }
   return { total: reviews.length, avg: reviews.length ? sum / reviews.length : 0, dist }
 }
+
+/** The newest `limit` reviews with exactly this star rating (used when a rating bar is clicked). */
+export function newestWithRating<T extends Sortable>(reviews: readonly T[], rating: number, limit = 4): T[] {
+  return reviews.filter((r) => r.rating === rating).sort(byRecent).slice(0, limit)
+}
