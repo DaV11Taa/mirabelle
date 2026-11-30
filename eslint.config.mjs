@@ -7,6 +7,8 @@ export default defineConfig([
   ...nextTs,
   // App Router only: this Pages Router rule has nothing to check here.
   { rules: { '@next/next/no-html-link-for-pages': 'off' } },
+  // Plain Node scripts (CommonJS) load modules with require().
+  { files: ['**/*.cjs'], rules: { '@typescript-eslint/no-require-imports': 'off' } },
   globalIgnores([
     '.next/**',
     'out/**',

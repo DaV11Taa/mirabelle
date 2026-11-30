@@ -109,7 +109,7 @@ test('admin explains that setup is needed when Firebase is not connected', async
   }
   await page.goto('/admin/login')
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
-  await page.getByRole('button', { name: 'ქართულად' }).click()
+  await page.getByRole('button', { name: 'ქართული' }).click()
   await expect(page.getByRole('heading', { name: 'შესვლა' })).toBeVisible()
 })
 

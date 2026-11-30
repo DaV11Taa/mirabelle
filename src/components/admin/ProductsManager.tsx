@@ -102,7 +102,7 @@ export function ProductsManager({ products, categories }: { products: Product[];
                 <li key={p.id} className={`prow${visible ? '' : ' off'}`}>
                   <div className="thumb">
                     {p.image ? (
-                      <Image src={imageSrc(p.image)} alt="" width={p.image.width} height={p.image.height} sizes="56px" style={{ objectPosition: `${p.focus.x}% ${p.focus.y}%` }} />
+                      <Image src={imageSrc(p.image)} alt="" width={p.image.width} height={p.image.height} sizes="(min-width: 1440px) 3.9vw, 56px" style={{ objectPosition: `${p.focus.x}% ${p.focus.y}%` }} />
                     ) : (
                       <svg aria-hidden="true">
                         <use href="#mark" />

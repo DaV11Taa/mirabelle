@@ -59,11 +59,22 @@ npm run add-admin -- you@example.com     # the first admin; add everyone else fr
 | | |
 |---|---|
 | `npm run dev` / `build` / `start` | Next.js |
-| `npm test` | Unit tests (Vitest): hours, validation, formatting, structured data, upload signing, seed data |
-| `npm run test:e2e` | Browser smoke tests (Playwright, desktop + phone). Builds and serves demo mode on port 3123. First run once: `npx playwright install chromium`. |
+| `npm test` | Unit and component tests (Vitest), about 280, in a few seconds. See **Tests** below. |
+| `npm run test:e2e` | Browser tests (Playwright, desktop + phone). Builds and serves demo mode on port 3123. First run once: `npx playwright install chromium`. |
+| `npm run test:all` | Everything that needs no accounts: lint, typecheck, `npm test`, `npm run test:e2e`. Run before every deploy. |
+| `npm run test:live` | The full admin flow against the **real** Firebase and Cloudinary data (needs `.env.local`). It changes live data while it runs and restores it at the end. Run it against a local production build (`npm run build && npm start -- -p 3123`) or the live site (`BASE=https://… npm run test:live`). |
 | `npm run lint` / `typecheck` | ESLint, TypeScript |
 | `npm run seed [-- --force]` | One-time data import (skips existing documents unless `--force`) |
 | `npm run add-admin -- email [--remove]` | Admin allowlist |
+
+## Tests
+
+| Folder | What it covers |
+|---|---|
+| `tests/unit/` | Formatting, opening hours, translations (every Georgian text has an English twin with the same `{placeholders}`), page data, structured data, URLs, slugs, validation. With an in-memory Firestore (`tests/helpers/fake-firestore.ts`): **every admin Server Action refuses visitors who are not signed in** (new actions are picked up automatically), product/category/review/settings/admin rules, review spam traps and rate limits, sessions, and the sign-in endpoint (origin check, stale sign-ins, allowlist, cookie flags). `config.test.ts` guards redirects, security headers, Firestore rules, Node/jose pins, and that no secret or server module can reach the browser. |
+| `tests/components/` | React components in a simulated browser: the reviews list (star filter, sorting, pages), the review form, and the admin tabs (switching, Back button, unsaved typing kept). |
+| `tests/e2e/` | Real browser, desktop and phone: page content, menu, languages, SEO tags, sitemap/robots, security headers, redirects, an automated WCAG 2.2 accessibility scan (light and dark), keyboard use, reduced motion, tap-target sizes, no sideways overflow at 19 screen widths, scaling on large monitors, hidden scrollbars, theme switch. |
+| `tests/live/` | The real admin flow (see `npm run test:live`). |
 
 ## How it works
 

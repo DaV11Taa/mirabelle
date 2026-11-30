@@ -13,8 +13,7 @@ const en = {
     viewSite: 'View site',
     signOut: 'Sign out',
     help: 'Help',
-    switchTo: 'ქართ',
-    switchAria: 'ქართულად',
+    switchTo: 'ქართული',
     skip: 'Skip to content',
   },
   common: {
@@ -227,8 +226,7 @@ const ka: AdminDict = {
     viewSite: 'საიტის ნახვა',
     signOut: 'გასვლა',
     help: 'დახმარება',
-    switchTo: 'EN',
-    switchAria: 'In English',
+    switchTo: 'English',
     skip: 'მთავარ შინაარსზე გადასვლა',
   },
   common: {

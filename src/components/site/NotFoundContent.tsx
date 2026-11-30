@@ -5,7 +5,9 @@ export function NotFoundContent() {
   const ka = siteDict.ka.notFound
   const en = siteDict.en.notFound
   return (
-    <main className="nf">
+    <main className="nf" id="top">
+      {/* Hoisted into <head> by React; metadata exports only work on the root-level 404 files. */}
+      <title>Mirabelle — 404</title>
       <svg aria-hidden="true">
         <use href="#mark" />
       </svg>

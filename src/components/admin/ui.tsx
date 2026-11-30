@@ -277,7 +277,6 @@ export function LangSwitch() {
     <button
       type="button"
       lang={next}
-      aria-label={t.nav.switchAria}
       onClick={() => {
         document.cookie = `${ADMIN_LANG_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`
         router.refresh()

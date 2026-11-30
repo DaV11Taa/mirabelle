@@ -69,16 +69,16 @@ export function PhotoField({
       {image && (
         <>
           <button type="button" className="focus" onClick={setFromPointer} onKeyDown={nudge} aria-label={t.form.photoFocus}>
-            <Image src={imageSrc(image)} alt="" width={image.width} height={image.height} sizes="(max-width: 480px) 92vw, 420px" />
+            <Image src={imageSrc(image)} alt="" width={image.width} height={image.height} sizes="(max-width: 480px) 92vw, (min-width: 1440px) 29.2vw, 420px" />
             <span className="dot" style={{ left: `${focus.x}%`, top: `${focus.y}%` }} />
           </button>
           <p className="hint">{t.form.photoFocus}</p>
           <div className="previews" aria-hidden="true">
             <span className="circle">
-              <Image src={imageSrc(image)} alt="" width={image.width} height={image.height} sizes="80px" style={{ objectPosition: position }} />
+              <Image src={imageSrc(image)} alt="" width={image.width} height={image.height} sizes="(min-width: 1440px) 5.6vw, 80px" style={{ objectPosition: position }} />
             </span>
             <span className="arch">
-              <Image src={imageSrc(image)} alt="" width={image.width} height={image.height} sizes="80px" style={{ objectPosition: position }} />
+              <Image src={imageSrc(image)} alt="" width={image.width} height={image.height} sizes="(min-width: 1440px) 5.6vw, 80px" style={{ objectPosition: position }} />
             </span>
           </div>
         </>
