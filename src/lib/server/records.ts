@@ -10,6 +10,8 @@ import {
   type Product,
   type Review,
   type SiteSettings,
+  type WaitlineSignup,
+  waitlineEmailSchema,
 } from '../schema'
 import { REVIEW_SORTS } from '../reviews'
 import seed from '../../data/seed.json'
@@ -76,4 +78,23 @@ export async function readReviews(status: Review['status']): Promise<Review[]> {
     .map(toReview)
     .filter((r): r is Review => r !== null)
     .sort(REVIEW_SORTS.recent)
+}
+
+export async function readWaitlineSignups(): Promise<WaitlineSignup[]> {
+  const snap = await db().collection('waitline').orderBy('createdAt', 'desc').limit(500).get()
+  return snap.docs
+    .map((doc): WaitlineSignup | null => {
+      const value = doc.data()
+      const created = value.createdAt as Timestamp | undefined
+      const email = waitlineEmailSchema.safeParse(value.email)
+      if (!email.success) return null
+      return {
+        id: doc.id,
+        email: email.data,
+        lang: isLang(value.lang) ? value.lang : 'ka',
+        createdAt: created?.toDate ? created.toDate().toISOString() : new Date(0).toISOString(),
+      }
+    })
+    .filter((signup): signup is WaitlineSignup => signup !== null)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 }

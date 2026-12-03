@@ -29,7 +29,7 @@ function Draft() {
   const [v, setV] = useState('')
   return <input aria-label="Opening note" value={v} onChange={(e) => setV(e.target.value)} />
 }
-const labels = { products: 'Products', reviews: 'Reviews', info: 'Business info', admins: 'Admins' }
+const labels = { products: 'Products', reviews: 'Reviews', waitline: 'Waitline', info: 'Business info', admins: 'Admins' }
 function setup(pending = 0) {
   render(
     <AdminTabs
@@ -38,7 +38,8 @@ function setup(pending = 0) {
       navLabel="Admin"
       labels={labels}
       pending={pending}
-      panels={{ products: <h1>Products</h1>, reviews: <h1>Reviews</h1>, info: <><h1>Business info</h1><Draft /></>, admins: <h1>Admins</h1> }}
+      waitlineCount={0}
+      panels={{ products: <h1>Products</h1>, reviews: <h1>Reviews</h1>, waitline: <h1>Waitline</h1>, info: <><h1>Business info</h1><Draft /></>, admins: <h1>Admins</h1> }}
     />,
   )
 }

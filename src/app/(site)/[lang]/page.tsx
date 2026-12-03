@@ -9,6 +9,7 @@ import { PageEffects } from '@/components/site/PageEffects'
 import { ReviewForm } from '@/components/site/ReviewForm'
 import { Reviews } from '@/components/site/Reviews'
 import { Visit } from '@/components/site/Visit'
+import { Waitline } from '@/components/site/Waitline'
 import { hoursLines, pick } from '@/lib/format'
 import { siteDict, tpl } from '@/lib/i18n/site'
 import { isLocalImage, shareImageUrl } from '@/lib/images'
@@ -84,6 +85,7 @@ export default async function Page({ params }: Props) {
           <p className="intro rv">{t.menu.intro}</p>
           <Menu lang={lang} items={view.menu.items} cats={view.menu.cats} />
         </section>
+        <Waitline lang={lang} ownerEmail={view.info.ownerEmail} />
         <About lang={lang} text={view.info.about} />
         <section className="rev pad" id="reviews" aria-labelledby="rev-h">
           <Reviews lang={lang} reviews={view.reviews} stats={view.stats} />

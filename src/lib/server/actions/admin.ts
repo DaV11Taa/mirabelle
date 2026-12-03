@@ -263,6 +263,14 @@ export async function removeAdmin(uid: string): Promise<Result> {
   })
 }
 
+export async function deleteWaitlineSignup(id: string): Promise<Result> {
+  return asAdmin(async () => {
+    if (!/^[\w-]{1,160}$/.test(id)) return { ok: false, error: 'invalid' }
+    await db().doc(`waitline/${id}`).delete()
+    return { ok: true, data: null }
+  })
+}
+
 /* ---------- helpers ---------- */
 
 /** Moves `a` to the other side of its neighbour `b` (direction -1 = up, 1 = down). */

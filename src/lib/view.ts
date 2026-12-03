@@ -63,6 +63,7 @@ export interface InfoView {
   directionsUrl: string
   mapEmbedUrl: string
   googleReviewUrl: string
+  ownerEmail: string
   social: { label: string; url: string }[]
 }
 
@@ -170,6 +171,7 @@ export function buildView(data: PublicData, lang: Lang): PageView {
       directionsUrl: directionsUrl(data),
       mapEmbedUrl: `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&hl=${lang}&output=embed`,
       googleReviewUrl: s.googleReviewUrl,
+      ownerEmail: s.ownerEmail,
       social,
     },
     year: data.year,

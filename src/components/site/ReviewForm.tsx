@@ -232,7 +232,7 @@ export function ReviewForm({ lang, googleReviewUrl }: { lang: Lang; googleReview
 function GoogleLink({ href, label }: { href: string; label: string }) {
   return (
     <p className="gl">
-      <a href={href} target="_blank" rel="noopener">
+      <a className="btn" href={href} target="_blank" rel="noopener">
         {label}
       </a>
     </p>

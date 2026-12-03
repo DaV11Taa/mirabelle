@@ -6,11 +6,11 @@ import { db } from './firebase'
 const MIN_GAP_MS = 60_000
 const PER_DAY = 3
 
-/** At most one review a minute and three a day per visitor. Only a salted hash of the IP is stored, never the IP. */
-export async function checkReviewRateLimit(ip: string): Promise<'ok' | 'wait' | 'limit'> {
+/** At most one public submission a minute and three a day per visitor, per purpose. Only a salted IP hash is stored. */
+async function checkRateLimit(ip: string, purpose: 'review' | 'waitline'): Promise<'ok' | 'wait' | 'limit'> {
   const day = new Date().toISOString().slice(0, 10)
   const salt = process.env.IP_HASH_SALT || 'mirabelle'
-  const id = createHash('sha256').update(`${ip}|${salt}|${day}`).digest('hex').slice(0, 40)
+  const id = createHash('sha256').update(`${purpose}|${ip}|${salt}|${day}`).digest('hex').slice(0, 40)
   const ref = db().collection('ratelimits').doc(id)
   return db().runTransaction(async (tx) => {
     const snap = await tx.get(ref)
@@ -23,3 +23,6 @@ export async function checkReviewRateLimit(ip: string): Promise<'ok' | 'wait' | 
     return 'ok'
   })
 }
+
+export const checkReviewRateLimit = (ip: string) => checkRateLimit(ip, 'review')
+export const checkWaitlineRateLimit = (ip: string) => checkRateLimit(ip, 'waitline')

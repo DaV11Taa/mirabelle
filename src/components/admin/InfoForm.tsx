@@ -37,6 +37,7 @@ export function InfoForm({ settings }: { settings: SiteSettings }) {
       : path.startsWith('city') ? t.info.errors.city
         : path === 'phone' ? t.info.errors.phone
           : path.startsWith('social') || path === 'mapsUrl' || path === 'googleReviewUrl' ? t.info.errors.url
+            : path === 'ownerEmail' ? t.info.errors.email
             : path.startsWith('hours') ? t.info.errors.hours
               : path.startsWith('geo') ? t.info.errors.geo
                 : t.info.errors.generic
@@ -61,7 +62,7 @@ export function InfoForm({ settings }: { settings: SiteSettings }) {
     }
   }
 
-  const input = (key: 'name' | 'postalCode' | 'phone' | 'phoneDisplay' | 'mapsUrl' | 'googleReviewUrl', label: string, opts: { type?: string; hint?: string; inputMode?: 'tel' | 'url' } = {}) => {
+  const input = (key: 'name' | 'postalCode' | 'phone' | 'phoneDisplay' | 'mapsUrl' | 'googleReviewUrl' | 'ownerEmail', label: string, opts: { type?: string; hint?: string; inputMode?: 'tel' | 'url' | 'email' } = {}) => {
     const id = `f-${key}`
     const err = errors[key]
     const describedBy = [opts.hint && `${id}-hint`, err && `${id}-err`].filter(Boolean).join(' ') || undefined
@@ -146,6 +147,7 @@ export function InfoForm({ settings }: { settings: SiteSettings }) {
         })}
         {input('mapsUrl', t.info.mapsUrl, { type: 'url', inputMode: 'url', hint: t.info.mapsHint })}
         {input('googleReviewUrl', t.info.reviewUrl, { type: 'url', inputMode: 'url', hint: t.info.reviewHint })}
+        {input('ownerEmail', t.info.ownerEmail, { type: 'email', inputMode: 'email', hint: t.info.ownerEmailHint })}
         <div className="field">
           <label htmlFor="f-geo">{t.info.geo}</label>
           <input id="f-geo" type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={draft.geo} onChange={(e) => set('geo', e.target.value)} placeholder="42.2700, 42.7000…" aria-describedby={errors.geo ? 'f-geo-err' : 'f-geo-hint'} aria-invalid={errors.geo ? true : undefined} />

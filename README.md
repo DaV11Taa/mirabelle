@@ -3,7 +3,7 @@
 Next.js 16 site with a bilingual admin page for the owner.
 
 - **Site:** English at `/` (default), Georgian at `/ka`, with a GEO | ENG switch in the header. The pages are pre-rendered and served from Vercel's cache.
-- **Admin:** `/admin`. The owner edits products, reviews, opening hours and contact details. Every save is live within seconds. It is one page with four tabs (`/admin`, `/admin?tab=reviews`, `?tab=info`, `?tab=admins`): everything loads once, and switching tabs happens in the browser without reloading.
+- **Admin:** `/admin`. The owner edits products, reviews, Waitline signups, opening hours and contact details. Every save is live within seconds. It is one page with five tabs (`/admin`, `/admin?tab=reviews`, `?tab=waitline`, `?tab=info`, `?tab=admins`): everything loads once, and switching tabs happens in the browser without reloading.
 - **Data:** Firestore, read and written only by the server (Firebase Admin SDK). Browser access is blocked by `firestore.rules`.
 - **Photos:** Cloudinary. The admin page uploads straight to Cloudinary with a signature from the server. The site gets resized WebP/AVIF through `next/image`.
 - **Login:** Firebase Authentication (email + password), then a 5-day httpOnly session cookie. Only accounts on the allowlist (`admins/{uid}`) get in.
@@ -17,7 +17,7 @@ npm install
 DATA_SOURCE=seed npm run dev      # http://localhost:3000 and /ka, using src/data/seed.json
 ```
 
-In demo mode the admin page shows "Setup needed", and posting a review answers "can't be sent right now".
+In demo mode the admin page shows "Setup needed", and posting a review or joining the Waitline answers that it can't be sent right now.
 
 ## Accounts (about 20 minutes, once)
 
@@ -86,6 +86,7 @@ npm run add-admin -- you@example.com     # the first admin; add everyone else fr
   - at most 1 review per minute and 3 per day per IP (stored only as a salted hash)
 
   Reviews are saved as **pending**, and the owner publishes them in the admin page. If spam ever gets through, add Cloudflare Turnstile to that action.
+- **Waitline.** Visitors add an email address through `joinWaitline`. It is stored in Firestore and shown in the Admin → Waitline tab so the owner can follow up manually. The site sends no email. The contact address shown beside the form is editable under Admin → Business info.
 - **Admin security.** Each admin page and each Server Action runs `requireAdmin()`. It checks the session cookie, including revocation, and the allowlist. The session endpoint checks the request's Origin and requires a sign-in from the last 5 minutes. Firestore denies all browser access.
 - **Languages.** UI text is in `src/lib/i18n/site.ts` (site) and `src/lib/i18n/admin.ts` (admin). Content fields are `{ ka, en }`; English falls back to Georgian when it's empty. **All Georgian text is a draft and should be proofread by a native speaker.**
 - **Formatting.** Prices and dates are formatted by hand (`src/lib/format.ts`), not with Intl's Georgian locale. Some browsers ship without Georgian locale data, and the server and browser would then disagree.
@@ -95,7 +96,7 @@ npm run add-admin -- you@example.com     # the first admin; add everyone else fr
 
 ```
 src/app/(site)/[lang]/    public page (layout, page, 404) + site.css
-src/app/(admin)/admin/    admin: one page with client-side tabs (products, reviews, business info, admins) + login
+src/app/(admin)/admin/    admin: one page with client-side tabs (products, reviews, Waitline, business info, admins) + login
 src/app/api/auth/session/ session cookie in/out
 src/app/{sitemap,robots,manifest}.ts, global-not-found.tsx, icons
 src/components/site/      Header, Hero, Menu, Reviews, ReviewForm, Visit, Footer, …

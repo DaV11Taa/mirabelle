@@ -2,14 +2,14 @@
 import { useSearchParams } from 'next/navigation'
 import type { MouseEvent, ReactNode } from 'react'
 
-export const ADMIN_TABS = ['products', 'reviews', 'info', 'admins'] as const
+export const ADMIN_TABS = ['products', 'reviews', 'waitline', 'info', 'admins'] as const
 export type AdminTab = (typeof ADMIN_TABS)[number]
 
 export const isAdminTab = (v: string | null | undefined): v is AdminTab => ADMIN_TABS.includes(v as AdminTab)
 export const tabHref = (tab: AdminTab) => (tab === 'products' ? '/admin' : `/admin?tab=${tab}`)
 
 /**
- * The admin's four sections live on one page. All data is loaded once on the server,
+ * The admin's five sections live on one page. All data is loaded once on the server,
  * every panel stays mounted (hidden when inactive), and switching only changes the URL
  * with history.pushState, so it is instant and half-filled forms are kept.
  * Next.js syncs pushState with useSearchParams, so Back/Forward and shared links work too.
@@ -20,6 +20,7 @@ export function AdminTabs({
   navLabel,
   labels,
   pending,
+  waitlineCount,
   panels,
 }: {
   bar: ReactNode
@@ -27,6 +28,7 @@ export function AdminTabs({
   navLabel: string
   labels: Record<AdminTab, string>
   pending: number
+  waitlineCount: number
   panels: Record<AdminTab, ReactNode>
 }) {
   const param = useSearchParams().get('tab')
@@ -49,6 +51,7 @@ export function AdminTabs({
             <a key={tab} href={tabHref(tab)} data-tab onClick={open(tab)} aria-current={tab === active ? 'page' : undefined}>
               {labels[tab]}
               {tab === 'reviews' && pending > 0 && <span className="count">{pending}</span>}
+              {tab === 'waitline' && waitlineCount > 0 && <span className="count">{waitlineCount}</span>}
             </a>
           ))}
         </nav>

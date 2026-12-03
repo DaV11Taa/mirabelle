@@ -27,11 +27,13 @@ export function AdminShell({
   lang,
   admin,
   pending,
+  waitlineCount,
   panels,
 }: {
   lang: Lang
   admin: Admin
   pending: number
+  waitlineCount: number
   panels: Record<AdminTab, ReactNode>
 }) {
   const t = adminDict[lang]
@@ -43,8 +45,9 @@ export function AdminShell({
       <AdminTabs
         bar={<Bar />}
         navLabel={t.title}
-        labels={{ products: t.nav.products, reviews: t.nav.reviews, info: t.nav.info, admins: t.nav.admins }}
+        labels={{ products: t.nav.products, reviews: t.nav.reviews, waitline: t.nav.waitline, info: t.nav.info, admins: t.nav.admins }}
         pending={pending}
+        waitlineCount={waitlineCount}
         panels={panels}
         intro={
           <>

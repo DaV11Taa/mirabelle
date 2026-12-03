@@ -30,6 +30,7 @@ export const dayHoursSchema = z.object({ open: time, close: time }).nullable()
 export type DayHours = z.infer<typeof dayHoursSchema>
 
 const optionalUrl = z.union([z.literal(''), z.url({ protocol: /^https?$/ })]).default('')
+const optionalEmail = z.union([z.literal(''), z.email()]).default('')
 
 export const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,58}[a-z0-9]$/)
 
@@ -49,9 +50,14 @@ export const settingsSchema = z.object({
     .default({ instagram: '', facebook: '', tiktok: '' }),
   mapsUrl: optionalUrl,
   googleReviewUrl: optionalUrl,
+  /** Public contact address used for Waitline follow-up and direct orders. */
+  ownerEmail: optionalEmail,
   geo: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }).nullable().default(null),
 })
 export type SiteSettings = z.infer<typeof settingsSchema>
+
+export const waitlineEmailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254))
+export type WaitlineSignup = { id: string; email: string; lang: Lang; createdAt: string }
 
 export const categorySchema = z.object({
   id: slug,
