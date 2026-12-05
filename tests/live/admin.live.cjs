@@ -194,6 +194,16 @@ const DESC = croissantSeed.desc.en
     await eventually('deleted reviews are gone from the site', '/', (h) => !h.includes('Automated test review') && !h.includes('Automated two-star'))
 
     await openTab('Business info', 'info', 'Business info')
+    // Smallest phones (320px, iPhone SE): every tab fits the width; the opening-hours time boxes aren't squashed.
+    await page.setViewportSize({ width: 320, height: 568 })
+    for (const [label, heading] of [['Business info', 'Business info'], ['Products', 'Products'], ['Reviews', 'Reviews'], ['Admins', 'Admins'], ['Business info', 'Business info']]) {
+      await page.locator('nav.a-tabs').getByRole('link', { name: new RegExp('^' + label) }).click()
+      await page.getByRole('heading', { name: heading, exact: true }).waitFor({ timeout: 5000 })
+      const r = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, times: [...document.querySelectorAll('.a-panel:not([hidden]) input[type=time]')].map((e) => Math.round(e.getBoundingClientRect().width)) }))
+      if (r.sw <= r.cw && r.times.every((w) => w >= 100)) log(`✓ 320px phone: "${label}" fits the screen${r.times.length ? ` (time boxes ${Math.min(...r.times)}px+)` : ''}`)
+      else { failures++; log(`✗ 320px phone: "${label}" scrollWidth=${r.sw} > ${r.cw} or time boxes ${JSON.stringify(r.times)}`) }
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
     const sunday = () => page.locator('fieldset.hrow', { hasText: 'Sunday' })
     await sunday().getByText('Closed').click()
     await page.getByRole('button', { name: 'Save' }).first().click()
