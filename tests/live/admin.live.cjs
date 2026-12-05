@@ -7,7 +7,9 @@
  * the real login page and exercises products, photos, reviews, the star filter, opening hours, the tabs and the
  * Admins tab. It changes live data while it runs and puts everything back at the end (the croissant, the hours,
  * test reviews, the invited test login and uploaded photos), even when a check fails.
- * Optional: TRIES (wait rounds, default 15), SHOTDIR (screenshots), SHOT (screenshot on failure). */
+ * Optional: TRIES (wait rounds, default 15), SHOTDIR (screenshots), SHOT (screenshot on failure),
+ * PEER (another server sharing the database, e.g. the live site while BASE is your laptop: checks that a save
+ * made on BASE shows on PEER within seconds; needs REVALIDATE_PEERS on BASE). */
 const P = require('node:path').join(__dirname, '../..')
 // Prefer IPv4: on networks with broken IPv6, Google API calls otherwise stall for minutes (as in scripts/).
 require('node:dns').setDefaultResultOrder('ipv4first')
@@ -20,6 +22,7 @@ const seed = require(P + '/src/data/seed.json')
 
 const BASE = process.env.BASE || 'http://localhost:3123'
 const TRIES = Number(process.env.TRIES || 15)
+const PEER = (process.env.PEER || '').replace(/\/+$/, '')
 const { FieldValue } = require(P + '/node_modules/firebase-admin/lib/firestore')
 const rawSa = (process.env.FIREBASE_SERVICE_ACCOUNT || '').trim()
 if (!rawSa) { console.error('FIREBASE_SERVICE_ACCOUNT is missing (.env.local).'); process.exit(1) }
@@ -30,12 +33,12 @@ const email = `mirabelle-e2e-${crypto.randomBytes(3).toString('hex')}@example.co
 const password = crypto.randomBytes(18).toString('base64url')
 const t0 = Date.now(), log = (...a) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s]`, ...a)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-const html = async (path) => (await fetch(BASE + path, { cache: 'no-store' })).text()
+const html = async (path, base = BASE) => (await fetch(base + path, { cache: 'no-store' })).text()
 let failures = 0
-async function eventually(desc, path, test, tries = TRIES) {
-  for (let i = 0; i < tries; i++) { if (test(await html(path))) return log('✓', desc); await sleep(800) }
+async function eventually(desc, path, test, tries = TRIES, base = BASE) {
+  for (let i = 0; i < tries; i++) { if (test(await html(path, base))) return log('✓', desc); await sleep(800) }
   failures++; log('✗', desc)
-  const h = await html(path), cr = await fetch(BASE + path, { cache: 'no-store' })
+  const h = await html(path, base), cr = await fetch(base + path, { cache: 'no-store' })
   log('   debug: x-nextjs-cache=', cr.headers.get('x-nextjs-cache'), '| croissant item:', (h.match(/Butter croissant<\/b>.{0,60}/) || ['none'])[0].replace(/<[^>]+>/g, '|'), '| reviews count text:', (h.match(/[0-9]+ reviews?/) || ['none'])[0])
 }
 const croissantSeed = seed.products.find((p) => p.id === 'croissant')
@@ -86,9 +89,13 @@ const DESC = croissantSeed.desc.en
 
     const row = () => page.locator('li.prow', { hasText: 'Butter croissant' })
     await row().getByText('Available today').click()
-    await eventually('"Available today" off → site shows croissant as Sold out', '/', (h) => /Butter croissant<\/b>.{0,80}Sold out/.test(h))
+    const soldOut = (h) => /Butter croissant<\/b>.{0,80}Sold out/.test(h)
+    const priced = (h) => /Butter croissant<\/b>(?:(?!Sold out).){0,80}₾/.test(h)
+    await eventually('"Available today" off → site shows croissant as Sold out', '/', soldOut)
+    if (PEER) await eventually(`…and ${PEER} shows it too (other server refreshed)`, '/', soldOut, 12, PEER)
     await row().getByText('Available today').click()
-    await eventually('"Available today" on → site shows the price again', '/', (h) => /Butter croissant<\/b>(?:(?!Sold out).){0,80}₾/.test(h))
+    await eventually('"Available today" on → site shows the price again', '/', priced)
+    if (PEER) await eventually(`…and ${PEER} shows the price again too`, '/', priced, 12, PEER)
 
     // A busy owner tapping twice in a row must end where they started.
     await row().getByText('Available today').click()
