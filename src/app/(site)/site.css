@@ -226,6 +226,14 @@ html{scroll-padding-bottom:5.5rem}
 .bar .btn{min-height:2.75rem;padding:0 .5rem;border:0;background:none;color:var(--wine);transition:background .2s,color .2s}.bar .btn:active{background:color-mix(in srgb,var(--wine) 14%,transparent)}.hero{padding-bottom:calc(5rem + env(safe-area-inset-bottom,0px))}.bar a[aria-current]{background:var(--wine);color:var(--cream)}.top{gap:1rem}.top nav{padding:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}.top nav a.lk{display:none}
 .foot{padding-bottom:calc(6rem + env(safe-area-inset-bottom,0px))}}
 @media(min-width:701px) and (max-width:1000px){.hero{min-height:min(100svh,56rem)}}
+/* Phones: the circles get only the height left over after the text, so the wordmark and the line under it
+   stay above the quick-links bar on short screens (iPhone with Safari's toolbars, iPhone SE). They keep the
+   same arrangement: positions and sizes use one unit (--u, 1% of a 1.04:1 design box) that fits the box. */
+@media(max-width:700px){
+.hero{min-height:100svh}.discs{flex:1 1 0;min-height:7.5rem;max-height:max(21rem,min(66vw,30rem));container-type:size}
+.d{--u:min(1cqw,1.04cqh);left:calc(50cqw + (var(--x2) - 50) * var(--u));top:calc(100cqh + (var(--y2) - 100) * var(--u) / 1.04);width:calc(var(--s2) * var(--u) * 1.12)}}
+/* Very short phones (iPhone SE): slightly tighter text so the circles keep a useful size. */
+@media(max-width:700px) and (max-height:620px){.hero{padding-top:4.4rem}.lede{font-size:1.05rem;margin-bottom:.6rem}.discs{margin-bottom:.6rem}.sub{margin-top:.3rem}}
 @media(min-width:1001px) and (max-height:820px),(min-width:1001px) and (min-aspect-ratio:17/10){.d{width:min(calc(var(--s)*1vw),calc(var(--s)*1.6vh),30rem)}.wm{font-size:min(17.5vw,17rem,26vh)}}
 .skip{position:fixed;left:1rem;top:-5rem;z-index:20;padding:.7rem 1.1rem;border-radius:6.1875rem;background:var(--cream);color:var(--wine);font-weight:600;transition:top .2s}.skip:focus{top:calc(.8rem + env(safe-area-inset-top,0px))}
 .hero :focus-visible,.top:not(.solid) :focus-visible,.foot :focus-visible{outline-color:var(--cream)}

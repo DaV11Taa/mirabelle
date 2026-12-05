@@ -91,3 +91,37 @@ test('Georgian page: "Artisan bakery" stays English, Georgian letters match the 
     expect(r).toBeLessThan(1.12)
   }
 })
+
+for (const size of [
+  { width: 320, height: 568 }, // iPhone SE
+  { width: 390, height: 664 }, // iPhone 13 with Safari's toolbars
+  { width: 430, height: 740 }, // iPhone Pro Max with toolbars
+  { width: 412, height: 839 }, // Pixel 7
+]) {
+  for (const path of ['/', '/ka']) {
+    test(`phone ${size.width}×${size.height} ${path}: the whole first screen sits above the quick-links bar`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'phone', 'phone layout')
+      await page.setViewportSize(size)
+      await page.goto(path)
+      await page.waitForTimeout(1500) // entrance animations
+      const r = await page.evaluate(() => {
+        const g = (s: string) => document.querySelector(s)!.getBoundingClientRect()
+        const discs = [...document.querySelectorAll('.hero .d')].map((d) => d.getBoundingClientRect())
+        return {
+          subBottom: g('.hero .sub').bottom,
+          barTop: g('.bar').top,
+          header: g('header.top').bottom,
+          discTop: Math.min(...discs.map((d) => d.top)),
+          discLeft: Math.min(...discs.map((d) => d.left)),
+          discRight: Math.max(...discs.map((d) => d.right)),
+          discWidth: Math.max(...discs.map((d) => d.width)),
+        }
+      })
+      expect(r.subBottom, 'wordmark and "Artisan bakery" line above the bar').toBeLessThanOrEqual(r.barTop)
+      expect(r.discTop, 'circles below the header').toBeGreaterThanOrEqual(r.header - 4)
+      expect(r.discLeft).toBeGreaterThanOrEqual(0)
+      expect(r.discRight).toBeLessThanOrEqual(size.width)
+      expect(r.discWidth, 'the big circle stays a real photo, not a dot').toBeGreaterThan(90)
+    })
+  }
+}
