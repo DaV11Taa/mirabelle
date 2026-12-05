@@ -35,7 +35,7 @@ export function InfoForm({ settings }: { settings: SiteSettings }) {
   const messageFor = (path: string) =>
     path.startsWith('street') ? t.info.errors.street
       : path.startsWith('city') ? t.info.errors.city
-        : path === 'phone' ? t.info.errors.phone
+        : path === 'phone' || path === 'whatsapp' ? t.info.errors.phone
           : path.startsWith('social') || path === 'mapsUrl' || path === 'googleReviewUrl' ? t.info.errors.url
             : path.startsWith('hours') ? t.info.errors.hours
               : path.startsWith('geo') ? t.info.errors.geo
@@ -61,7 +61,7 @@ export function InfoForm({ settings }: { settings: SiteSettings }) {
     }
   }
 
-  const input = (key: 'name' | 'postalCode' | 'phone' | 'phoneDisplay' | 'mapsUrl' | 'googleReviewUrl', label: string, opts: { type?: string; hint?: string; inputMode?: 'tel' | 'url' } = {}) => {
+  const input = (key: 'name' | 'postalCode' | 'phone' | 'phoneDisplay' | 'whatsapp' | 'mapsUrl' | 'googleReviewUrl', label: string, opts: { type?: string; hint?: string; inputMode?: 'tel' | 'url' } = {}) => {
     const id = `f-${key}`
     const err = errors[key]
     const describedBy = [opts.hint && `${id}-hint`, err && `${id}-err`].filter(Boolean).join(' ') || undefined
@@ -98,6 +98,7 @@ export function InfoForm({ settings }: { settings: SiteSettings }) {
           {input('phone', t.info.phone, { type: 'tel', inputMode: 'tel' })}
           {input('phoneDisplay', t.info.phoneDisplay)}
         </div>
+        {input('whatsapp', t.info.whatsapp, { type: 'tel', inputMode: 'tel', hint: t.info.whatsappHint })}
         {input('postalCode', t.info.postalCode)}
       </section>
 

@@ -61,6 +61,17 @@ describe('more validation rules', () => {
   ])('phone %s → %s', (phone, ok) => {
     expect(settingsSchema.safeParse({ ...settings, phone }).success).toBe(ok)
   })
+  it.each([
+    ['', true],
+    ['+995555123456', true],
+    ['555 12', false],
+    ['https://wa.me/995555', false],
+  ])('WhatsApp number %s → %s (optional, same rules as phone)', (whatsapp, ok) => {
+    expect(settingsSchema.safeParse({ ...settings, whatsapp }).success).toBe(ok)
+  })
+  it('an old settings document without a WhatsApp number still loads', () => {
+    expect(settingsSchema.parse({ ...settings, whatsapp: undefined }).whatsapp).toBe('')
+  })
   it('needs exactly 7 days of hours, each valid or closed', () => {
     expect(settingsSchema.safeParse({ ...settings, hours: settings.hours.slice(0, 6) }).success).toBe(false)
     expect(settingsSchema.safeParse({ ...settings, hours: [...settings.hours.slice(0, 6), null] }).success).toBe(true)

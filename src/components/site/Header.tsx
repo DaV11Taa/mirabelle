@@ -1,10 +1,11 @@
-import { siteDict, tpl } from '@/lib/i18n/site'
+import { siteDict } from '@/lib/i18n/site'
 import type { Lang } from '@/lib/schema'
+import { CallMenu } from './CallMenu'
 import { LangSwitch } from './LangSwitch'
 import { Mark } from './MarkSprite'
 import { ThemeToggle } from './ThemeToggle'
 
-export function Header({ lang, phone, phoneDisplay }: { lang: Lang; phone: string; phoneDisplay: string }) {
+export function Header({ lang, phone, phoneDisplay, whatsappUrl }: { lang: Lang; phone: string; phoneDisplay: string; whatsappUrl: string }) {
   const t = siteDict[lang]
   return (
     <header className="top">
@@ -24,9 +25,7 @@ export function Header({ lang, phone, phoneDisplay }: { lang: Lang; phone: strin
             {t.nav.visit}
           </a>
           <ThemeToggle labels={t.theme} />
-          <a className="tel" href={`tel:${phone}`} aria-label={tpl(t.nav.callAria, { phone: phoneDisplay })}>
-            {t.nav.call}
-          </a>
+          <CallMenu phone={phone} phoneDisplay={phoneDisplay} whatsappUrl={whatsappUrl} labels={t.call} />
         </nav>
         <LangSwitch lang={lang} label={t.langs} />
       </div>

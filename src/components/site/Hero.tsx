@@ -53,7 +53,10 @@ export function Hero({ lang, discs, hours }: { lang: Lang; discs: HeroDiscView[]
             mirabelle
           </span>
           <span className="sub">
-            <span>{t.hero.sub1}</span>
+            {/* "Artisan bakery" stays in English on the Georgian page too. */}
+            <span lang="en" translate="no">
+              {t.hero.sub1}
+            </span>
             <span>{t.hero.sub2}</span>
           </span>
         </h1>

@@ -28,9 +28,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   cacheLife: {
-    // Public pages: refreshed in the background hourly; admin saves refresh them instantly via updateTag('site').
+    // Public pages: admin saves refresh them instantly via updateTag('site') here and /api/revalidate on
+    // the other servers (src/lib/server/peers.ts). The 15-minute background refresh is a safety net.
     // A long expire means a quiet site never makes a visitor wait for a fresh render.
-    site: { stale: 300, revalidate: 3600, expire: 60 * 60 * 24 * 30 },
+    site: { stale: 300, revalidate: 900, expire: 60 * 60 * 24 * 30 },
   },
   experimental: {
     globalNotFound: true,

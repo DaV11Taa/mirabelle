@@ -14,7 +14,7 @@ setDefaultResultOrder('ipv4first')
 export const usingSeedData = () => process.env.DATA_SOURCE === 'seed'
 export const firebaseConfigured = () => Boolean(process.env.FIREBASE_SERVICE_ACCOUNT) && !usingSeedData()
 
-function readServiceAccount(): ServiceAccount {
+export function readServiceAccount(): ServiceAccount {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT?.trim()
   if (!raw) throw new Error('FIREBASE_SERVICE_ACCOUNT is not set. See README → "Accounts".')
   // Accept the JSON as-is, or base64-encoded (handy for some hosting dashboards).

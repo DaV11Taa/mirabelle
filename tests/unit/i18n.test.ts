@@ -32,8 +32,16 @@ describe.each([
     for (const [path, value] of en) expect(placeholders(ka.get(path)), path).toEqual(placeholders(value))
   })
   it('the Georgian texts are actually Georgian (no English left untranslated)', () => {
-    const untranslated = [...en].filter(([path, value]) => typeof value === 'string' && value.length > 12 && ka.get(path) === value && !/^https?:|@|mirabelle/i.test(value))
+    // Kept in English on the Georgian page on purpose (the owner's choice).
+    const KEEP_ENGLISH = new Set(['hero.sub1'])
+    const untranslated = [...en].filter(
+      ([path, value]) =>
+        typeof value === 'string' && value.length > 12 && ka.get(path) === value && !/^https?:|@|mirabelle/i.test(value) && !KEEP_ENGLISH.has(path),
+    )
     expect(untranslated).toEqual([])
+  })
+  it('"Artisan bakery" stays in English on the Georgian page', () => {
+    expect(siteDict.ka.hero.sub1).toBe('Artisan bakery')
   })
 })
 

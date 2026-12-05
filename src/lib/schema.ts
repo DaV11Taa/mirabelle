@@ -42,6 +42,8 @@ export const settingsSchema = z.object({
   postalCode: text(12).default(''),
   phone: z.string().trim().regex(/^\+?[0-9]{7,15}$/),
   phoneDisplay: text(30).min(1),
+  /** WhatsApp number when it differs from `phone`; empty = use `phone`. */
+  whatsapp: z.string().trim().regex(/^(\+?[0-9]{7,15})?$/).default(''),
   /** Monday first; null = closed that day. */
   hours: z.array(dayHoursSchema).length(7),
   social: z

@@ -58,6 +58,7 @@ export interface InfoView {
   address: string
   phone: string
   phoneDisplay: string
+  whatsappUrl: string
   hours: DayHours[]
   hoursLines: string[]
   directionsUrl: string
@@ -86,6 +87,9 @@ const imageView = (p: Product, lang: Lang): ImageView | null =>
         focus: `${p.focus.x}% ${p.focus.y}%`,
       }
     : null
+
+/** wa.me wants the number in international format with digits only (no +, spaces or dashes). */
+export const whatsappUrl = (phone: string) => `https://wa.me/${phone.replace(/\D/g, '')}`
 
 export function directionsUrl(data: PublicData): string {
   const s = data.site
@@ -165,6 +169,7 @@ export function buildView(data: PublicData, lang: Lang): PageView {
       address,
       phone: s.phone,
       phoneDisplay: s.phoneDisplay.replace(/ /g, ' '), // never break a phone number across lines
+      whatsappUrl: whatsappUrl(s.whatsapp || s.phone),
       hours: s.hours,
       hoursLines: hoursLines(s.hours, lang),
       directionsUrl: directionsUrl(data),

@@ -17,7 +17,8 @@ const en = {
   },
   skip: 'Skip to content',
   brandAria: 'mirabelle, back to top',
-  nav: { aria: 'Main', menu: 'Menu', reviews: 'Reviews', visit: 'Visit', call: 'Call', callAria: 'Call {phone}' },
+  nav: { aria: 'Main', menu: 'Menu', reviews: 'Reviews', visit: 'Visit', callAria: 'Call {phone}' },
+  call: { aria: 'Call or message us', phone: 'Phone call', whatsapp: 'WhatsApp', message: 'Write to us', newTab: '(opens WhatsApp)' },
   theme: { toDark: 'Switch to dark theme', toLight: 'Switch to light theme' },
   langs: 'Language',
   hero: {
@@ -122,13 +123,14 @@ const ka: SiteDict = {
   },
   skip: 'მთავარ შინაარსზე გადასვლა',
   brandAria: 'mirabelle, გვერდის დასაწყისში დაბრუნება',
-  nav: { aria: 'მთავარი', menu: 'მენიუ', reviews: 'შეფასებები', visit: 'მისამართი', call: 'დარეკვა', callAria: 'დარეკვა: {phone}' },
+  nav: { aria: 'მთავარი', menu: 'მენიუ', reviews: 'შეფასებები', visit: 'მისამართი', callAria: 'დარეკვა: {phone}' },
+  call: { aria: 'დაგვირეკეთ ან მოგვწერეთ', phone: 'დარეკვა', whatsapp: 'WhatsApp', message: 'მოგვწერეთ', newTab: '(გაიხსნება WhatsApp)' },
   theme: { toDark: 'მუქ თემაზე გადართვა', toLight: 'ღია თემაზე გადართვა' },
   langs: 'ენა',
   hero: {
     aria: 'მისალმება',
     lede: 'ფრანგული ცომეული, ნატურალურ საფუარზე გამომცხვარი პური, ნამცხვრები და ქართული ცხობა ქუთაისის გულში.',
-    sub1: 'ხელნაკეთი საცხობი',
+    sub1: 'Artisan bakery', // kept in English on purpose (owner's choice)
     sub2: 'კაფე · ქუთაისი',
     discAria: '{name} — ნახეთ მენიუში',
   },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { HERO_SLOTS } from '@/lib/hero-slots'
-import { buildView, countLabel, directionsUrl } from '@/lib/view'
+import { buildView, countLabel, directionsUrl, whatsappUrl } from '@/lib/view'
 import { review, seedData } from '../helpers/data'
 
 describe('menu items', () => {
@@ -75,6 +75,14 @@ describe('business info', () => {
     const d = seedData()
     d.site.phoneDisplay = '+995 555 12 34 56'
     expect(buildView(d, 'en').info.phoneDisplay).toBe('+995 555 12 34 56')
+  })
+  it('links WhatsApp to the phone number, or to its own number when one is set', () => {
+    expect(whatsappUrl('+995 568-88 00 32')).toBe('https://wa.me/995568880032')
+    const d = seedData()
+    d.site.phone = '+995568880032'
+    expect(buildView(d, 'en').info.whatsappUrl).toBe('https://wa.me/995568880032')
+    d.site.whatsapp = '+995555000111'
+    expect(buildView(d, 'ka').info.whatsappUrl).toBe('https://wa.me/995555000111')
   })
   it('lists only the social links that are filled in', () => {
     const d = seedData()

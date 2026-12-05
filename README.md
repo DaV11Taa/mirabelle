@@ -52,6 +52,8 @@ npm run add-admin -- you@example.com     # the first admin; add everyone else fr
 | `NEXT_PUBLIC_SITE_URL` | Canonical URLs, sitemap, share images. Empty until the domain exists (Vercel's address is used). |
 | `ALLOW_INDEXING` | `true` only at launch. Until then every page says `noindex`. |
 | `IP_HASH_SALT` | A random string. Visitor IPs are stored only as salted hashes for the review rate limit. |
+| `REVALIDATE_PEERS` | Optional. Other servers to refresh after an admin save, comma-separated. In `.env.local`: `https://mirabelle-murex.vercel.app` (or the real domain), so saves made on your laptop show on the live site at once. Leave empty on Vercel. |
+| `REVALIDATE_SECRET` | Optional. Shared secret for those refresh calls, the same on every server. If empty, one is derived from `FIREBASE_SERVICE_ACCOUNT`. |
 | `DATA_SOURCE=seed` | Local demo mode, no Firebase. |
 
 ## Scripts
@@ -78,7 +80,8 @@ npm run add-admin -- you@example.com     # the first admin; add everyone else fr
 
 ## How it works
 
-- **Caching.** `src/lib/server/data.ts` loads everything the public page needs inside `'use cache'` with `cacheTag('site')`. Every admin Server Action ends with `updateTag('site')`, so the next visit gets fresh HTML. There's also an hourly background refresh as a safety net. Firestore is read only when the page is rebuilt, never per visitor.
+- **Caching.** `src/lib/server/data.ts` loads everything the public page needs inside `'use cache'` with `cacheTag('site')`. Every admin Server Action ends with `updateTag('site')`, so the next visit gets fresh HTML. Firestore is read only when the page is rebuilt, never per visitor.
+- **Several servers, one database.** `updateTag` only clears the cache of the server that made the change. If you edit through the admin on your laptop (`npm run dev`), the live site would keep its old copy. So after each save the server also POSTs to `/api/revalidate` on every address in `REVALIDATE_PEERS` (`src/lib/server/peers.ts`), protected by a shared secret. The reverse direction needs nothing: the dev server caches the public data for only a few seconds. A 15-minute background refresh is the safety net if a call is ever missed. Tip: a separate Firebase project for local development would keep test edits off the live site entirely.
 - **Reviews.** Visitors post through the `submitReview` Server Action (`src/lib/server/actions/public.ts`). It runs these checks before saving:
   - the same validation as the form
   - a honeypot field

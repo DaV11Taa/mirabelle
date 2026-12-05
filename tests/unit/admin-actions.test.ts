@@ -8,6 +8,10 @@ vi.mock('server-only', () => ({}))
 const updateTag = vi.fn()
 vi.mock('next/cache', () => ({ updateTag: (tag: string) => updateTag(tag) }))
 vi.mock('@/lib/server/data', () => ({ SITE_TAG: 'site' }))
+const after = vi.fn<(fn: () => unknown) => void>()
+vi.mock('next/server', () => ({ after: (fn: () => unknown) => after(fn) }))
+const notifyPeers = vi.fn<() => Promise<void>>(async () => {})
+vi.mock('@/lib/server/peers', () => ({ notifyPeers: () => notifyPeers() }))
 
 let fs: FakeFirestore
 const auth = {
@@ -95,6 +99,11 @@ describe('products', () => {
     expect(stored('products/apple-pie')).toMatchObject({ order: maxOrder + 1, price: 7 })
     expect(stored('products/apple-pie')).not.toHaveProperty('id')
     expect(updateTag).toHaveBeenCalledWith('site')
+    // …and the other servers sharing the database are told to refresh, after the response.
+    expect(after).toHaveBeenCalledTimes(1)
+    expect(notifyPeers).not.toHaveBeenCalled()
+    await after.mock.calls[0][0]()
+    expect(notifyPeers).toHaveBeenCalledTimes(1)
   })
   it('never overwrites another product when the name is taken', async () => {
     const result = await actions.saveProduct({ ...product('babka'), id: 'new', name: { ka: 'ბაბკა', en: 'Babka' }, heroSlot: null })

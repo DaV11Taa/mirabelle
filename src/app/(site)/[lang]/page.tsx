@@ -74,7 +74,7 @@ export default async function Page({ params }: Props) {
 
   return (
     <>
-      <Header lang={lang} phone={view.info.phone} phoneDisplay={view.info.phoneDisplay} />
+      <Header lang={lang} phone={view.info.phone} phoneDisplay={view.info.phoneDisplay} whatsappUrl={view.info.whatsappUrl} />
       <main id="top">
         <Hero lang={lang} discs={view.hero} hours={view.info.hours} />
         <section className="menu pad" id="menu" aria-labelledby="menu-h">

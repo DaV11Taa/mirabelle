@@ -11,10 +11,11 @@ export const SITE_TAG = 'site'
 /** At most this many reviews are sent to the page (stats always count all of them). */
 const REVIEWS_ON_PAGE = 200
 
-/** Everything the public pages need, cached under SITE_TAG and refreshed hourly as a safety net. */
+/** Everything the public pages need, cached under SITE_TAG and refreshed every 15 minutes as a safety net.
+ *  In development the cache lasts only seconds: the live site cannot tell a laptop that data changed. */
 export async function getPublicData(): Promise<PublicData> {
   'use cache'
-  cacheLife('site')
+  cacheLife(process.env.NODE_ENV === 'development' ? 'seconds' : 'site')
   cacheTag(SITE_TAG)
 
   const year = new Date().getFullYear()

@@ -24,6 +24,10 @@ export function Visit({ lang, info }: { lang: Lang; info: InfoView }) {
             <a href={`tel:${info.phone}`} aria-label={tpl(t.nav.callAria, { phone: info.phoneDisplay })}>
               {t.visit.call}
             </a>
+            <a href={info.whatsappUrl} target="_blank" rel="noopener noreferrer">
+              {t.call.whatsapp}
+              <span className="vh"> {t.call.newTab}</span>
+            </a>
             <a href={info.directionsUrl} target="_blank" rel="noopener">
               {t.visit.directions}
               <span className="vh"> {t.visit.newTab}</span>

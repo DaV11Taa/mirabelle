@@ -2,6 +2,7 @@
 
 import { FieldValue } from 'firebase-admin/firestore'
 import { updateTag } from 'next/cache'
+import { after } from 'next/server'
 import { z } from 'zod'
 import {
   categorySchema,
@@ -17,6 +18,7 @@ import { uniqueSlug } from '../../slug'
 import { destroyImage, signUploadParams } from '../cloudinary'
 import { SITE_TAG } from '../data'
 import { adminAuth, db } from '../firebase'
+import { notifyPeers } from '../peers'
 import { readCategories, readProducts } from '../records'
 import { AdminAuthError, requireAdmin } from '../session'
 
@@ -38,6 +40,8 @@ async function guarded<T>(fn: () => Promise<Result<T>>): Promise<Result<T>> {
 
 const done = <T>(data: T): Result<T> => {
   updateTag(SITE_TAG)
+  // Other servers sharing this database (e.g. the live site when saving from a laptop) refresh too.
+  after(notifyPeers)
   return { ok: true, data }
 }
 

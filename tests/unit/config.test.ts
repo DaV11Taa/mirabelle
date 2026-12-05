@@ -40,6 +40,10 @@ describe('routing (next.config.ts)', () => {
     expect(csp).toContain("frame-src https://www.google.com")
     expect(csp).toContain('https://res.cloudinary.com')
   })
+  it('public pages refresh in the background at least every 15 minutes', () => {
+    const site = nextConfig.cacheLife!.site as { revalidate: number }
+    expect(site.revalidate).toBeLessThanOrEqual(900)
+  })
   it('keeps the admin out of search engines', async () => {
     const admin = (await nextConfig.headers!()).filter((h) => h.source.startsWith('/admin'))
     expect(admin.map((h) => h.source).sort()).toEqual(['/admin', '/admin/:path*'])
@@ -107,7 +111,7 @@ describe('secrets', () => {
     }
   })
   it('server secrets are read only in server code', () => {
-    const secret = /process\.env\.(FIREBASE_SERVICE_ACCOUNT|CLOUDINARY_API_KEY|CLOUDINARY_API_SECRET|IP_HASH_SALT)\b/
+    const secret = /process\.env\.(FIREBASE_SERVICE_ACCOUNT|CLOUDINARY_API_KEY|CLOUDINARY_API_SECRET|IP_HASH_SALT|REVALIDATE_SECRET)\b/
     const users = SRC.filter((f) => secret.test(read(f)))
     expect(users.length).toBeGreaterThan(0)
     for (const f of users) expect(f, f).toMatch(/^src\/lib\/server\//)
@@ -126,7 +130,7 @@ describe('secrets', () => {
     const example = read('.env.example')
     const used = new Set(SRC.flatMap((f) => [...read(f).matchAll(/process\.env\.(\w+)/g)].map((m) => m[1])))
     for (const name of used) {
-      if (['NODE_ENV', 'DATA_SOURCE', 'VERCEL_PROJECT_PRODUCTION_URL'].includes(name)) continue
+      if (['NODE_ENV', 'DATA_SOURCE', 'VERCEL_URL', 'VERCEL_PROJECT_PRODUCTION_URL'].includes(name)) continue
       expect(example, name).toMatch(new RegExp(`^${name}=`, 'm'))
     }
   })

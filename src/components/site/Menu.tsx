@@ -20,7 +20,9 @@ export function Menu({ lang, items, cats }: { lang: Lang; items: MenuItemView[];
   const narrow = useMediaQuery(NARROW)
   const calm = useMediaQuery(REDUCED_MOTION)
   const buttons = useRef(new Map<string, HTMLButtonElement>())
-  const pendingScroll = useRef<'item' | 'menu' | null>(null)
+  // A new object on every request, so asking again for the item already shown still scrolls.
+  const [scrollReq, setScrollReq] = useState<{ to: 'item' | 'board' } | null>(null)
+  const handledReq = useRef<typeof scrollReq>(null)
 
   const visible = cat === 'all' ? items : items.filter((i) => i.catId === cat)
   const sel = visible.find((i) => i.id === selId) ?? visible[0]
@@ -33,32 +35,59 @@ export function Menu({ lang, items, cats }: { lang: Lang; items: MenuItemView[];
     } catch {
       /* ignore */
     }
-    if (window.matchMedia(NARROW).matches) pendingScroll.current = 'item'
+    if (window.matchMedia(NARROW).matches) setScrollReq({ to: 'item' })
   }, [])
 
   // Scroll after the DOM reflects the new selection.
   useLayoutEffect(() => {
-    const target = pendingScroll.current
-    if (!target || !sel) return
-    pendingScroll.current = null
+    if (!scrollReq || !sel || handledReq.current === scrollReq) return
+    handledReq.current = scrollReq
     const behavior = calm ? 'auto' : 'smooth'
-    if (target === 'item') document.getElementById(`item-${sel.id}`)?.scrollIntoView({ behavior, block: 'start' })
-    else document.getElementById('menu')?.scrollIntoView({ behavior })
-  })
+    if (scrollReq.to === 'item') {
+      document.getElementById(`item-${sel.id}`)?.scrollIntoView({ behavior, block: 'start' })
+      return
+    }
+    // Wide screens: bring the filters, the list and the whole photo into view under the sticky header.
+    const cats = document.querySelector<HTMLElement>('#menu .cats')
+    const board = document.querySelector<HTMLElement>('#menu .board')
+    const panel = document.querySelector<HTMLElement>('#menu .detail')
+    if (!cats || !board || !panel) return
+    const gap = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const header = (document.querySelector('header.top')?.getBoundingClientRect().height ?? 0) + gap
+    const top = (el: HTMLElement) => el.getBoundingClientRect().top + window.scrollY
+    const fits = panel.getBoundingClientRect().bottom - cats.getBoundingClientRect().top + header <= window.innerHeight
+    window.scrollTo({ top: Math.max(0, (fits ? top(cats) : top(board)) - header), behavior })
+  }, [scrollReq, sel, calm])
 
   // Links like #item-babka (hero circles, shared links) open that item.
   useEffect(() => {
     const fromHash = () => {
       const m = location.hash.match(/^#item-([\w-]+)$/)
       const hit = m && items.find((i) => i.id === m[1])
-      if (!hit) return
+      if (!hit) return false
       setCat('all')
       setSelId(hit.id)
-      pendingScroll.current = window.matchMedia(NARROW).matches ? 'item' : 'menu'
+      setScrollReq({ to: window.matchMedia(NARROW).matches ? 'item' : 'board' })
+      return true
+    }
+    // Handle in-page #item- links ourselves: one smooth scroll instead of the browser's jump plus ours.
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const a = (e.target as Element | null)?.closest?.('a[href^="#item-"]')
+      if (!a) return
+      const href = a.getAttribute('href')!
+      if (!items.some((i) => `#item-${i.id}` === href)) return
+      e.preventDefault()
+      history.pushState(null, '', href)
+      fromHash()
     }
     fromHash()
     window.addEventListener('hashchange', fromHash)
-    return () => window.removeEventListener('hashchange', fromHash)
+    document.addEventListener('click', onClick)
+    return () => {
+      window.removeEventListener('hashchange', fromHash)
+      document.removeEventListener('click', onClick)
+    }
   }, [items])
 
   const onListKey = (e: KeyboardEvent<HTMLUListElement>) => {
