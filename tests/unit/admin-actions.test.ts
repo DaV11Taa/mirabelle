@@ -41,6 +41,10 @@ function seedAll() {
 }
 const product = (id: string) => ({ ...seed.products.find((p) => p.id === id)!, id })
 const stored = (path: string) => fs.get(path) as Record<string, unknown>
+/** Runs what the action left for after the response (photo clean-up, telling other servers). */
+const runAfter = async () => {
+  for (const [fn] of after.mock.calls) await fn()
+}
 
 beforeEach(() => {
   fs = fakeFirestore()
@@ -141,6 +145,9 @@ describe('products', () => {
     await actions.saveProduct(babka)
     expect(destroyImage).not.toHaveBeenCalled()
     await actions.saveProduct({ ...babka, image: { publicId: 'mirabelle/products/babka-new', width: 900, height: 1125 } })
+    // Not while the admin waits for the save: only after the response.
+    expect(destroyImage).not.toHaveBeenCalled()
+    await runAfter()
     expect(destroyImage).toHaveBeenCalledWith(babka.image!.publicId)
   })
   it('opens the editor from the stored copy', async () => {
@@ -181,6 +188,8 @@ describe('products', () => {
     await actions.deleteProduct('espresso')
     expect(fs.get('products/espresso')).toBeUndefined()
     for (const id of pointing) expect(stored(`products/${id}`).pairId).toBeNull()
+    expect(destroyImage).not.toHaveBeenCalled()
+    await runAfter()
     expect(destroyImage).toHaveBeenCalledWith(product('espresso').image!.publicId)
     fs.writes.length = 0
     expect(await actions.deleteProduct('espresso')).toEqual({ ok: true, data: null })

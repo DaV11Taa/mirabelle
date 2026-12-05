@@ -27,10 +27,10 @@ import { AdminAuthError, requireAdmin } from '../session'
 
 type Result<T = null> = ActionResult<T>
 
-async function guarded<T>(fn: () => Promise<Result<T>>): Promise<Result<T>> {
+/** Runs an action as the signed-in admin. Changes to public data end with done(); admin-list changes don't. */
+async function guarded<T>(fn: (me: { uid: string }) => Promise<Result<T>>): Promise<Result<T>> {
   try {
-    await requireAdmin()
-    return await fn()
+    return await fn(await requireAdmin())
   } catch (error) {
     if (error instanceof AdminAuthError) return { ok: false, error: 'auth' }
     console.error('[mirabelle] admin action failed', error)
@@ -94,7 +94,8 @@ export async function saveProduct(input: unknown): Promise<Result<{ id: string }
     await batch.commit()
 
     const oldImage = existing?.image?.publicId
-    if (oldImage && oldImage !== product.image?.publicId) await destroyImage(oldImage)
+    // After the response: a slow Cloudinary must not make a saved product look failed.
+    if (oldImage && oldImage !== product.image?.publicId) after(() => destroyImage(oldImage))
     return done({ id })
   })
 }
@@ -130,7 +131,8 @@ export async function deleteProduct(id: string): Promise<Result> {
     batch.delete(db().doc(`products/${id}`))
     for (const p of products) if (p.pairId === id) batch.update(db().doc(`products/${p.id}`), { pairId: null })
     await batch.commit()
-    if (product.image) await destroyImage(product.image.publicId)
+    const photo = product.image?.publicId
+    if (photo) after(() => destroyImage(photo))
     return done(null)
   })
 }
@@ -218,20 +220,9 @@ export async function saveSettings(input: unknown): Promise<Result> {
 /* New admins get a "set your password" link to pass on themselves (e.g. on WhatsApp),
    so adding someone never depends on Firebase's emails arriving. */
 
-/** Runs an admin-list action as the signed-in admin; the public pages are unaffected, so no updateTag. */
-async function asAdmin<T>(fn: (me: { uid: string }) => Promise<Result<T>>): Promise<Result<T>> {
-  try {
-    return await fn(await requireAdmin())
-  } catch (error) {
-    if (error instanceof AdminAuthError) return { ok: false, error: 'auth' }
-    console.error('[mirabelle] admin-list action failed', error)
-    return { ok: false, error: 'failed' }
-  }
-}
-
 /** Creates the login if needed, puts it on the admin list, and returns a link to choose a password. */
 export async function inviteAdmin(rawEmail: string): Promise<Result<{ email: string; link: string }>> {
-  return asAdmin(async () => {
+  return guarded(async () => {
     const parsed = z.email().safeParse(String(rawEmail).trim().toLowerCase())
     if (!parsed.success) return { ok: false, error: 'invalid:email' }
     const email = parsed.data
@@ -244,7 +235,7 @@ export async function inviteAdmin(rawEmail: string): Promise<Result<{ email: str
 
 /** A fresh "choose a password" link for an admin who lost theirs (or forgot their password). */
 export async function adminPasswordLink(uid: string): Promise<Result<{ email: string; link: string }>> {
-  return asAdmin(async () => {
+  return guarded(async () => {
     if (!(await db().doc(`admins/${uid}`).get()).exists) return { ok: false, error: 'not-found' }
     const auth = await adminAuth()
     const email = (await auth.getUser(uid)).email
@@ -255,7 +246,7 @@ export async function adminPasswordLink(uid: string): Promise<Result<{ email: st
 
 /** Removes someone's access and their login. You can't remove yourself or the last admin. */
 export async function removeAdmin(uid: string): Promise<Result> {
-  return asAdmin(async (me) => {
+  return guarded(async (me) => {
     if (uid === me.uid) return { ok: false, error: 'self' }
     const all = await db().collection('admins').get()
     if (all.size <= 1) return { ok: false, error: 'last' }

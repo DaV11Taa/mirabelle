@@ -41,7 +41,8 @@ export async function destroyImage(publicId: string) {
     signature: signParams({ public_id: publicId, timestamp }, env.apiSecret),
   })
   try {
-    await fetch(`https://api.cloudinary.com/v1_1/${env.cloud}/image/destroy`, { method: 'POST', body })
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${env.cloud}/image/destroy`, { method: 'POST', body, signal: AbortSignal.timeout(5000) })
+    if (!res.ok) console.warn('[mirabelle] Cloudinary refused to delete old photo', publicId, res.status)
   } catch (error) {
     console.warn('[mirabelle] Could not delete old photo', publicId, error)
   }

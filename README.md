@@ -29,6 +29,7 @@ In demo mode the admin page shows "Setup needed", and posting a review answers "
 2. **Cloudinary:** sign up at [cloudinary.com](https://cloudinary.com) (free plan). Under **Settings → API Keys**, copy the cloud name, API key and API secret.
 3. **Vercel:** Add New → Project → import `DaV11Taa/mirabelle` (Next.js is detected).
    - Add every variable from `.env.example` for **Production** and **Preview**. The pages are built from Firestore, so the variables are needed at build time.
+   - Exception: give `FIREBASE_SERVICE_ACCOUNT` to **Production only**, and set `DATA_SOURCE=seed` for **Preview only**. Branch previews then show demo data and can never change the live menu or reviews.
    - Nothing else to set. `vercel.json` runs the server functions in **Frankfurt (fra1)**, next to Firestore. `package.json` pins **Node 24**: Firebase's sign-in library fails to load on Node 26, which Vercel picks for new projects.
 
 Then, locally:
